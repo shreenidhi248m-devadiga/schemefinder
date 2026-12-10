@@ -1,0 +1,288 @@
+import { useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { AlertCircle, ArrowLeft, Info, Loader2, Lock, Mail, User } from 'lucide-react'
+import { isBackendConfigured } from '../services/schemeService'
+
+export function AuthPage({ mode = 'login' }) {
+  const isSignup = mode === 'signup'
+  const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
+  const redirectTarget = searchParams.get('redirect')
+
+  const [values, setValues] = useState({
+    fullName: '',
+    email: '',
+    password: '',
+  })
+  const [errors, setErrors] = useState({})
+  const [submitting, setSubmitting] = useState(false)
+  const [statusMessage, setStatusMessage] = useState(null)
+
+  const handleChange = (field, value) => {
+    setValues((prev) => ({ ...prev, [field]: value }))
+    if (errors[field]) {
+      setErrors((prev) => {
+        const next = { ...prev }
+        delete next[field]
+        return next
+      })
+    }
+  }
+
+  const validate = () => {
+    const next = {}
+    if (isSignup && !values.fullName.trim()) {
+      next.fullName = 'Please enter your full name.'
+    }
+    if (!values.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
+      next.email = 'Please enter a valid email address.'
+    }
+    if (!values.password || values.password.length < 8) {
+      next.password = 'Password must be at least 8 characters long.'
+    }
+    setErrors(next)
+    return Object.keys(next).length === 0
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    if (!validate()) return
+
+    if (!isBackendConfigured()) {
+      setStatusMessage({
+        type: 'info',
+        text: 'Authentication backend is not connected in this starter environment yet. Connect your authentication endpoint (VITE_API_BASE_URL) to enable account sign-in and sign-up.',
+      })
+      return
+    }
+
+    setSubmitting(true)
+    setStatusMessage(null)
+
+    try {
+      const apiBase = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/$/, '')
+      const endpoint = isSignup ? '/api/auth/signup' : '/api/auth/login'
+      const response = await fetch(`${apiBase}${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(
+          isSignup
+            ? { fullName: values.fullName.trim(), email: values.email.trim(), password: values.password }
+            : { email: values.email.trim(), password: values.password }
+        ),
+      })
+
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}))
+        throw new Error(errData.message || `Authentication request failed (HTTP ${response.status}).`)
+      }
+
+      if (redirectTarget === 'eligibility') {
+        navigate('/#eligibility-search')
+      } else {
+        navigate('/')
+      }
+    } catch (err) {
+      setStatusMessage({
+        type: 'error',
+        text: err.message || 'Unable to complete authentication. Please try again.',
+      })
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <main className="min-h-[calc(100vh-14rem)] bg-slate-50/80 py-14 sm:py-20">
+      <div className="mx-auto max-w-md px-4 sm:px-6">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 transition-colors hover:text-navy-900"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Back to Home</span>
+        </Link>
+
+        <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <div className="text-center">
+            <h1 className="font-display text-2xl font-bold text-navy-900">
+              {isSignup ? 'Create Your Free Account' : 'Welcome Back'}
+            </h1>
+            <p className="mt-2 text-sm text-slate-600">
+              {isSignup
+                ? 'Start discovering schemes and scholarships aligned with your eligibility.'
+                : 'Sign in to continue checking your eligible schemes and saved opportunities.'}
+            </p>
+          </div>
+
+          {redirectTarget === 'eligibility' && (
+            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-teal-200 bg-teal-50/70 p-3 text-xs text-teal-900">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+              <span>
+                After {isSignup ? 'creating your account' : 'signing in'}, you will be directed to
+                the eligibility search form.
+              </span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+            {isSignup && (
+              <div>
+                <label htmlFor="auth-name" className="block text-sm font-semibold text-navy-900">
+                  Full Name
+                </label>
+                <div className="relative mt-1.5">
+                  <User
+                    className="pointer-events-none absolute top-3.5 left-3.5 h-4 w-4 text-slate-400"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="auth-name"
+                    type="text"
+                    autoComplete="name"
+                    value={values.fullName}
+                    onChange={(e) => handleChange('fullName', e.target.value)}
+                    placeholder="Enter your full name"
+                    aria-invalid={Boolean(errors.fullName)}
+                    aria-describedby={errors.fullName ? 'auth-name-error' : undefined}
+                    className={`block w-full rounded-xl border bg-slate-50/60 py-2.5 pr-3.5 pl-10 text-sm text-navy-900 focus:bg-white focus:outline-none focus:ring-2 ${
+                      errors.fullName
+                        ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200'
+                        : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20'
+                    }`}
+                  />
+                </div>
+                {errors.fullName && (
+                  <p id="auth-name-error" role="alert" className="mt-1 text-xs font-medium text-rose-600">
+                    {errors.fullName}
+                  </p>
+                )}
+              </div>
+            )}
+
+            <div>
+              <label htmlFor="auth-email" className="block text-sm font-semibold text-navy-900">
+                Email Address
+              </label>
+              <div className="relative mt-1.5">
+                <Mail
+                  className="pointer-events-none absolute top-3.5 left-3.5 h-4 w-4 text-slate-400"
+                  aria-hidden="true"
+                />
+                <input
+                  id="auth-email"
+                  type="email"
+                  autoComplete="email"
+                  value={values.email}
+                  onChange={(e) => handleChange('email', e.target.value)}
+                  placeholder="you@example.com"
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby={errors.email ? 'auth-email-error' : undefined}
+                  className={`block w-full rounded-xl border bg-slate-50/60 py-2.5 pr-3.5 pl-10 text-sm text-navy-900 focus:bg-white focus:outline-none focus:ring-2 ${
+                    errors.email
+                      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200'
+                      : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20'
+                  }`}
+                />
+              </div>
+              {errors.email && (
+                <p id="auth-email-error" role="alert" className="mt-1 text-xs font-medium text-rose-600">
+                  {errors.email}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="auth-password" className="block text-sm font-semibold text-navy-900">
+                Password
+              </label>
+              <div className="relative mt-1.5">
+                <Lock
+                  className="pointer-events-none absolute top-3.5 left-3.5 h-4 w-4 text-slate-400"
+                  aria-hidden="true"
+                />
+                <input
+                  id="auth-password"
+                  type="password"
+                  autoComplete={isSignup ? 'new-password' : 'current-password'}
+                  value={values.password}
+                  onChange={(e) => handleChange('password', e.target.value)}
+                  placeholder="Minimum 8 characters"
+                  aria-invalid={Boolean(errors.password)}
+                  aria-describedby={errors.password ? 'auth-password-error' : undefined}
+                  className={`block w-full rounded-xl border bg-slate-50/60 py-2.5 pr-3.5 pl-10 text-sm text-navy-900 focus:bg-white focus:outline-none focus:ring-2 ${
+                    errors.password
+                      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200'
+                      : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20'
+                  }`}
+                />
+              </div>
+              {errors.password && (
+                <p id="auth-password-error" role="alert" className="mt-1 text-xs font-medium text-rose-600">
+                  {errors.password}
+                </p>
+              )}
+            </div>
+
+            {statusMessage && (
+              <div
+                role={statusMessage.type === 'error' ? 'alert' : 'status'}
+                className={`flex items-start gap-2.5 rounded-xl border p-3.5 text-xs leading-relaxed ${
+                  statusMessage.type === 'error'
+                    ? 'border-rose-200 bg-rose-50 text-rose-800'
+                    : 'border-navy-100 bg-navy-50 text-slate-700'
+                }`}
+              >
+                {statusMessage.type === 'error' ? (
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+                ) : (
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+                )}
+                <span>{statusMessage.text}</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-5 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-navy-800 disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              {submitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <span>{isSignup ? 'Creating account...' : 'Signing in...'}</span>
+                </>
+              ) : (
+                <span>{isSignup ? 'Get Started Free' : 'Login'}</span>
+              )}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-xs text-slate-600">
+            {isSignup ? (
+              <>
+                Already have an account?{' '}
+                <Link
+                  to={redirectTarget ? `/login?redirect=${redirectTarget}` : '/login'}
+                  className="font-semibold text-teal-700 hover:underline"
+                >
+                  Login
+                </Link>
+              </>
+            ) : (
+              <>
+                New to SchemeFinder AI?{' '}
+                <Link
+                  to={redirectTarget ? `/signup?redirect=${redirectTarget}` : '/signup'}
+                  className="font-semibold text-teal-700 hover:underline"
+                >
+                  Get Started Free
+                </Link>
+              </>
+            )}
+          </p>
+        </div>
+      </div>
+    </main>
+  )
+}
