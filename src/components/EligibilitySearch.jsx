@@ -1,0 +1,360 @@
+import { useState, useRef } from 'react'
+import { Link } from 'react-router-dom'
+import {
+  AlertCircle,
+  BookOpen,
+  Info,
+  Layers,
+  Loader2,
+  MapPin,
+  Search,
+} from 'lucide-react'
+import { EDUCATION_LEVELS, SCHEME_CATEGORIES, STATES_AND_UTS } from '../data/options'
+import { searchEligibleSchemes } from '../services/schemeService'
+import { SchemeCard } from './SchemeCard'
+
+export function EligibilitySearch({ onSelectScheme }) {
+  const [formState, setFormState] = useState({
+    state: '',
+    educationLevel: '',
+    category: '',
+  })
+  const [errors, setErrors] = useState({})
+  const [loading, setLoading] = useState(false)
+  const [searchStatus, setSearchStatus] = useState(null) // { type: 'results' | 'disconnected' | 'error', message, results }
+  const abortRef = useRef(null)
+
+  const handleChange = (field, value) => {
+    setFormState((prev) => ({ ...prev, [field]: value }))
+    if (errors[field]) {
+      setErrors((prev) => {
+        const next = { ...prev }
+        delete next[field]
+        return next
+      })
+    }
+  }
+
+  const validate = () => {
+    const nextErrors = {}
+    if (!formState.state) {
+      nextErrors.state = 'Please select your state or union territory.'
+    }
+    if (!formState.educationLevel) {
+      nextErrors.educationLevel = 'Please choose your current education level.'
+    }
+    if (!formState.category) {
+      nextErrors.category = 'Please choose a scheme category to explore.'
+    }
+    setErrors(nextErrors)
+    return Object.keys(nextErrors).length === 0
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    if (!validate()) return
+
+    if (abortRef.current) {
+      abortRef.current.abort()
+    }
+    const controller = new AbortController()
+    abortRef.current = controller
+
+    setLoading(true)
+    setSearchStatus(null)
+
+    try {
+      const response = await searchEligibleSchemes(formState, controller.signal)
+      if (!response.connected) {
+        setSearchStatus({
+          type: 'disconnected',
+          message: response.message,
+          results: [],
+        })
+      } else {
+        setSearchStatus({
+          type: 'results',
+          message: response.message,
+          results: response.results,
+        })
+      }
+    } catch (err) {
+      if (err.name === 'AbortError') return
+      setSearchStatus({
+        type: 'error',
+        message:
+          err.message ||
+          'We could not complete your eligibility search right now. Please try again.',
+        results: [],
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <section
+      id="eligibility-search"
+      className="relative z-10 mx-auto -mt-8 max-w-6xl px-4 sm:px-6 lg:px-8"
+      aria-labelledby="eligibility-search-heading"
+    >
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xl shadow-navy-900/5 sm:p-8">
+        <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-5 sm:flex-row sm:items-end">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-wider text-teal-600">
+              Quick Eligibility Check
+            </span>
+            <h2
+              id="eligibility-search-heading"
+              className="mt-1 font-display text-xl font-bold text-navy-900 sm:text-2xl"
+            >
+              Search Schemes Tailored to Your Profile
+            </h2>
+          </div>
+          <p className="text-xs text-slate-500 sm:text-right">
+            All three fields are required to filter matching opportunities.
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} noValidate className="mt-6">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-12 md:items-start">
+            {/* State Selection */}
+            <div className="md:col-span-3">
+              <label
+                htmlFor="eligibility-state"
+                className="flex items-center gap-1.5 text-sm font-semibold text-navy-900"
+              >
+                <MapPin className="h-4 w-4 text-teal-600" aria-hidden="true" />
+                <span>State / UT</span>
+                <span className="text-rose-600" aria-hidden="true">
+                  *
+                </span>
+              </label>
+              <select
+                id="eligibility-state"
+                name="state"
+                value={formState.state}
+                onChange={(e) => handleChange('state', e.target.value)}
+                aria-required="true"
+                aria-invalid={Boolean(errors.state)}
+                aria-describedby={errors.state ? 'state-error' : undefined}
+                className={`mt-2 block w-full rounded-xl border bg-slate-50/70 px-3.5 py-3 text-sm text-navy-900 transition-colors focus:bg-white focus:outline-none focus:ring-2 ${
+                  errors.state
+                    ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200'
+                    : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20'
+                }`}
+              >
+                <option value="">Select state or region</option>
+                {STATES_AND_UTS.map((stateName) => (
+                  <option key={stateName} value={stateName}>
+                    {stateName}
+                  </option>
+                ))}
+              </select>
+              {errors.state && (
+                <p id="state-error" role="alert" className="mt-1.5 text-xs font-medium text-rose-600">
+                  {errors.state}
+                </p>
+              )}
+            </div>
+
+            {/* Education Level */}
+            <div className="md:col-span-3">
+              <label
+                htmlFor="eligibility-education"
+                className="flex items-center gap-1.5 text-sm font-semibold text-navy-900"
+              >
+                <BookOpen className="h-4 w-4 text-teal-600" aria-hidden="true" />
+                <span>Education Level</span>
+                <span className="text-rose-600" aria-hidden="true">
+                  *
+                </span>
+              </label>
+              <select
+                id="eligibility-education"
+                name="educationLevel"
+                value={formState.educationLevel}
+                onChange={(e) => handleChange('educationLevel', e.target.value)}
+                aria-required="true"
+                aria-invalid={Boolean(errors.educationLevel)}
+                aria-describedby={errors.educationLevel ? 'education-error' : undefined}
+                className={`mt-2 block w-full rounded-xl border bg-slate-50/70 px-3.5 py-3 text-sm text-navy-900 transition-colors focus:bg-white focus:outline-none focus:ring-2 ${
+                  errors.educationLevel
+                    ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200'
+                    : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20'
+                }`}
+              >
+                <option value="">Select education level</option>
+                {EDUCATION_LEVELS.map((level) => (
+                  <option key={level.value} value={level.value}>
+                    {level.label}
+                  </option>
+                ))}
+              </select>
+              {errors.educationLevel && (
+                <p
+                  id="education-error"
+                  role="alert"
+                  className="mt-1.5 text-xs font-medium text-rose-600"
+                >
+                  {errors.educationLevel}
+                </p>
+              )}
+            </div>
+
+            {/* Scheme Category */}
+            <div className="md:col-span-3">
+              <label
+                htmlFor="eligibility-category"
+                className="flex items-center gap-1.5 text-sm font-semibold text-navy-900"
+              >
+                <Layers className="h-4 w-4 text-teal-600" aria-hidden="true" />
+                <span>Scheme Category</span>
+                <span className="text-rose-600" aria-hidden="true">
+                  *
+                </span>
+              </label>
+              <select
+                id="eligibility-category"
+                name="category"
+                value={formState.category}
+                onChange={(e) => handleChange('category', e.target.value)}
+                aria-required="true"
+                aria-invalid={Boolean(errors.category)}
+                aria-describedby={errors.category ? 'category-error' : undefined}
+                className={`mt-2 block w-full rounded-xl border bg-slate-50/70 px-3.5 py-3 text-sm text-navy-900 transition-colors focus:bg-white focus:outline-none focus:ring-2 ${
+                  errors.category
+                    ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200'
+                    : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20'
+                }`}
+              >
+                <option value="">Select category</option>
+                {SCHEME_CATEGORIES.map((cat) => (
+                  <option key={cat.value} value={cat.value}>
+                    {cat.label}
+                  </option>
+                ))}
+              </select>
+              {errors.category && (
+                <p
+                  id="category-error"
+                  role="alert"
+                  className="mt-1.5 text-xs font-medium text-rose-600"
+                >
+                  {errors.category}
+                </p>
+              )}
+            </div>
+
+            {/* Submit Button */}
+            <div className="md:col-span-3 md:pt-7">
+              <button
+                type="submit"
+                disabled={loading}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <span>Checking Eligibility...</span>
+                  </>
+                ) : (
+                  <>
+                    <Search className="h-4 w-4" aria-hidden="true" />
+                    <span>Find Eligible Schemes</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </form>
+
+        {/* Search Output / Honest Status Area */}
+        {searchStatus?.type === 'disconnected' && (
+          <div
+            role="status"
+            className="mt-6 rounded-xl border border-navy-100 bg-navy-50/70 p-4 sm:p-5"
+          >
+            <div className="flex items-start gap-3">
+              <Info className="mt-0.5 h-5 w-5 shrink-0 text-teal-700" aria-hidden="true" />
+              <div className="space-y-2 text-sm text-slate-700">
+                <p className="font-semibold text-navy-900">
+                  Backend Scheme-Matching Service Not Connected
+                </p>
+                <p>{searchStatus.message}</p>
+                <p className="text-xs text-slate-600">
+                  Selected criteria: <span className="font-medium">{formState.state}</span> ·{' '}
+                  <span className="font-medium">
+                    {EDUCATION_LEVELS.find((l) => l.value === formState.educationLevel)?.label}
+                  </span>{' '}
+                  ·{' '}
+                  <span className="font-medium">
+                    {SCHEME_CATEGORIES.find((c) => c.value === formState.category)?.label}
+                  </span>
+                  . No unverified or fabricated matches are shown.
+                </p>
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <a
+                    href="#featured-schemes"
+                    className="text-xs font-semibold text-teal-700 underline underline-offset-4 hover:text-teal-800"
+                  >
+                    Browse Featured Sample Portals
+                  </a>
+                  <Link
+                    to="/signup?redirect=eligibility"
+                    className="text-xs font-semibold text-navy-900 underline underline-offset-4 hover:text-navy-700"
+                  >
+                    Create Account for Full Matching
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {searchStatus?.type === 'error' && (
+          <div
+            role="alert"
+            className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
+          >
+            <div className="flex items-start gap-3">
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" aria-hidden="true" />
+              <div>
+                <p className="font-semibold">Unable to fetch scheme matches</p>
+                <p className="mt-1">{searchStatus.message}</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {searchStatus?.type === 'results' && (
+          <div className="mt-6 border-t border-slate-100 pt-6">
+            {searchStatus.results.length === 0 ? (
+              <div role="status" className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">
+                <p className="font-semibold text-navy-900">No matching schemes found</p>
+                <p className="mt-1">
+                  Try broadening your state or category filter, or explore official portals below.
+                </p>
+              </div>
+            ) : (
+              <div>
+                <p className="mb-4 text-sm font-semibold text-navy-900">
+                  Showing {searchStatus.results.length} verified matching scheme(s)
+                </p>
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                  {searchStatus.results.map((scheme) => (
+                    <SchemeCard
+                      key={scheme.id}
+                      scheme={scheme}
+                      onViewDetails={onSelectScheme}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
