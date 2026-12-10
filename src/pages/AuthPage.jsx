@@ -92,23 +92,26 @@ export function AuthPage({ mode = 'login' }) {
     }
   }
 
+  const inputBase =
+    'block w-full rounded-xl border bg-slate-50/60 py-2.5 pr-3.5 pl-10 text-sm text-navy-900 focus:bg-white focus:outline-none focus:ring-2 dark:bg-navy-950/70 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-navy-950'
+
   return (
-    <main className="min-h-[calc(100vh-14rem)] bg-slate-50/80 py-14 sm:py-20">
+    <main className="min-h-[calc(100vh-14rem)] bg-slate-50/80 py-14 sm:py-20 dark:bg-navy-950">
       <div className="mx-auto max-w-md px-4 sm:px-6">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 transition-colors hover:text-navy-900"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 transition-colors hover:text-navy-900 dark:text-slate-400 dark:hover:text-white"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Back to Home</span>
         </Link>
 
-        <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-navy-900">
           <div className="text-center">
-            <h1 className="font-display text-2xl font-bold text-navy-900">
+            <h1 className="font-display text-2xl font-bold text-navy-900 dark:text-white">
               {isSignup ? 'Create Your Free Account' : 'Welcome Back'}
             </h1>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
               {isSignup
                 ? 'Start discovering schemes and scholarships aligned with your eligibility.'
                 : 'Sign in to continue checking your eligible schemes and saved opportunities.'}
@@ -116,8 +119,8 @@ export function AuthPage({ mode = 'login' }) {
           </div>
 
           {redirectTarget === 'eligibility' && (
-            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-teal-200 bg-teal-50/70 p-3 text-xs text-teal-900">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-teal-200 bg-teal-50/70 p-3 text-xs text-teal-900 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-200">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
               <span>
                 After {isSignup ? 'creating your account' : 'signing in'}, you will be directed to
                 the eligibility search form.
@@ -128,7 +131,10 @@ export function AuthPage({ mode = 'login' }) {
           <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
             {isSignup && (
               <div>
-                <label htmlFor="auth-name" className="block text-sm font-semibold text-navy-900">
+                <label
+                  htmlFor="auth-name"
+                  className="block text-sm font-semibold text-navy-900 dark:text-slate-100"
+                >
                   Full Name
                 </label>
                 <div className="relative mt-1.5">
@@ -145,15 +151,15 @@ export function AuthPage({ mode = 'login' }) {
                     placeholder="Enter your full name"
                     aria-invalid={Boolean(errors.fullName)}
                     aria-describedby={errors.fullName ? 'auth-name-error' : undefined}
-                    className={`block w-full rounded-xl border bg-slate-50/60 py-2.5 pr-3.5 pl-10 text-sm text-navy-900 focus:bg-white focus:outline-none focus:ring-2 ${
+                    className={`${inputBase} ${
                       errors.fullName
-                        ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200'
-                        : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20'
+                        ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200 dark:border-rose-500 dark:focus:ring-rose-500/20'
+                        : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20 dark:border-slate-700 dark:focus:border-teal-400'
                     }`}
                   />
                 </div>
                 {errors.fullName && (
-                  <p id="auth-name-error" role="alert" className="mt-1 text-xs font-medium text-rose-600">
+                  <p id="auth-name-error" role="alert" className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">
                     {errors.fullName}
                   </p>
                 )}
@@ -161,7 +167,10 @@ export function AuthPage({ mode = 'login' }) {
             )}
 
             <div>
-              <label htmlFor="auth-email" className="block text-sm font-semibold text-navy-900">
+              <label
+                htmlFor="auth-email"
+                className="block text-sm font-semibold text-navy-900 dark:text-slate-100"
+              >
                 Email Address
               </label>
               <div className="relative mt-1.5">
@@ -178,22 +187,25 @@ export function AuthPage({ mode = 'login' }) {
                   placeholder="you@example.com"
                   aria-invalid={Boolean(errors.email)}
                   aria-describedby={errors.email ? 'auth-email-error' : undefined}
-                  className={`block w-full rounded-xl border bg-slate-50/60 py-2.5 pr-3.5 pl-10 text-sm text-navy-900 focus:bg-white focus:outline-none focus:ring-2 ${
+                  className={`${inputBase} ${
                     errors.email
-                      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200'
-                      : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20'
+                      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200 dark:border-rose-500 dark:focus:ring-rose-500/20'
+                      : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20 dark:border-slate-700 dark:focus:border-teal-400'
                   }`}
                 />
               </div>
               {errors.email && (
-                <p id="auth-email-error" role="alert" className="mt-1 text-xs font-medium text-rose-600">
+                <p id="auth-email-error" role="alert" className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">
                   {errors.email}
                 </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="auth-password" className="block text-sm font-semibold text-navy-900">
+              <label
+                htmlFor="auth-password"
+                className="block text-sm font-semibold text-navy-900 dark:text-slate-100"
+              >
                 Password
               </label>
               <div className="relative mt-1.5">
@@ -210,15 +222,15 @@ export function AuthPage({ mode = 'login' }) {
                   placeholder="Minimum 8 characters"
                   aria-invalid={Boolean(errors.password)}
                   aria-describedby={errors.password ? 'auth-password-error' : undefined}
-                  className={`block w-full rounded-xl border bg-slate-50/60 py-2.5 pr-3.5 pl-10 text-sm text-navy-900 focus:bg-white focus:outline-none focus:ring-2 ${
+                  className={`${inputBase} ${
                     errors.password
-                      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200'
-                      : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20'
+                      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200 dark:border-rose-500 dark:focus:ring-rose-500/20'
+                      : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20 dark:border-slate-700 dark:focus:border-teal-400'
                   }`}
                 />
               </div>
               {errors.password && (
-                <p id="auth-password-error" role="alert" className="mt-1 text-xs font-medium text-rose-600">
+                <p id="auth-password-error" role="alert" className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">
                   {errors.password}
                 </p>
               )}
@@ -229,14 +241,14 @@ export function AuthPage({ mode = 'login' }) {
                 role={statusMessage.type === 'error' ? 'alert' : 'status'}
                 className={`flex items-start gap-2.5 rounded-xl border p-3.5 text-xs leading-relaxed ${
                   statusMessage.type === 'error'
-                    ? 'border-rose-200 bg-rose-50 text-rose-800'
-                    : 'border-navy-100 bg-navy-50 text-slate-700'
+                    ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/50 dark:text-rose-200'
+                    : 'border-navy-100 bg-navy-50 text-slate-700 dark:border-slate-700 dark:bg-navy-950/80 dark:text-slate-300'
                 }`}
               >
                 {statusMessage.type === 'error' ? (
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
                 ) : (
-                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
                 )}
                 <span>{statusMessage.text}</span>
               </div>
@@ -245,7 +257,7 @@ export function AuthPage({ mode = 'login' }) {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-5 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-navy-800 disabled:cursor-not-allowed disabled:opacity-70"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-5 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-navy-800 disabled:cursor-not-allowed disabled:opacity-70 dark:bg-teal-500 dark:text-navy-950 dark:hover:bg-teal-400"
             >
               {submitting ? (
                 <>
@@ -258,13 +270,13 @@ export function AuthPage({ mode = 'login' }) {
             </button>
           </form>
 
-          <p className="mt-6 text-center text-xs text-slate-600">
+          <p className="mt-6 text-center text-xs text-slate-600 dark:text-slate-400">
             {isSignup ? (
               <>
                 Already have an account?{' '}
                 <Link
                   to={redirectTarget ? `/login?redirect=${redirectTarget}` : '/login'}
-                  className="font-semibold text-teal-700 hover:underline"
+                  className="font-semibold text-teal-700 hover:underline dark:text-teal-400"
                 >
                   Login
                 </Link>
@@ -274,7 +286,7 @@ export function AuthPage({ mode = 'login' }) {
                 New to SchemeFinder AI?{' '}
                 <Link
                   to={redirectTarget ? `/signup?redirect=${redirectTarget}` : '/signup'}
-                  className="font-semibold text-teal-700 hover:underline"
+                  className="font-semibold text-teal-700 hover:underline dark:text-teal-400"
                 >
                   Get Started Free
                 </Link>

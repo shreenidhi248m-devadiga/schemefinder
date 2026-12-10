@@ -49,19 +49,23 @@ const FEATURES = [
 
 export function KeyFeatures() {
   return (
-    <section id="features" className="bg-white py-20 sm:py-24" aria-labelledby="key-features-heading">
+    <section
+      id="features"
+      className="bg-white py-20 sm:py-24 dark:bg-navy-950"
+      aria-labelledby="key-features-heading"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="text-xs font-semibold uppercase tracking-wider text-teal-600">
+          <span className="text-xs font-semibold uppercase tracking-wider text-teal-600 dark:text-teal-400">
             Platform Capabilities
           </span>
           <h2
             id="key-features-heading"
-            className="mt-2 font-display text-3xl font-bold tracking-tight text-navy-900 sm:text-4xl"
+            className="mt-2 font-display text-3xl font-bold tracking-tight text-navy-900 sm:text-4xl dark:text-white"
           >
             Built for Clarity and Confidence
           </h2>
-          <p className="mt-3 text-base text-slate-600">
+          <p className="mt-3 text-base text-slate-600 dark:text-slate-300">
             Focused tools that help students and citizens locate relevant public schemes faster.
           </p>
         </div>

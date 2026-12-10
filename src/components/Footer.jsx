@@ -20,7 +20,7 @@ export function Footer() {
   }
 
   return (
-    <footer className="border-t border-slate-200 bg-navy-950 text-slate-300">
+    <footer className="border-t border-slate-200 bg-navy-950 text-slate-300 dark:border-slate-800">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           {/* Brand */}

@@ -77,32 +77,38 @@ export function LegalPage({ pageKey = 'disclaimer' }) {
   }, [pageKey])
 
   return (
-    <main className="min-h-[calc(100vh-14rem)] bg-slate-50/70 py-14 sm:py-20">
+    <main className="min-h-[calc(100vh-14rem)] bg-slate-50/70 py-14 sm:py-20 dark:bg-navy-950">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 transition-colors hover:text-navy-900"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 transition-colors hover:text-navy-900 dark:text-slate-400 dark:hover:text-white"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Back to Home</span>
         </Link>
 
-        <article className="mt-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-10">
-          <h1 className="font-display text-3xl font-bold text-navy-900">{content.title}</h1>
-          <p className="mt-2 text-sm text-slate-600">{content.subtitle}</p>
+        <article className="mt-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-10 dark:border-slate-800 dark:bg-navy-900">
+          <h1 className="font-display text-3xl font-bold text-navy-900 dark:text-white">
+            {content.title}
+          </h1>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{content.subtitle}</p>
 
-          <div className="mt-8 space-y-6 border-t border-slate-100 pt-7">
+          <div className="mt-8 space-y-6 border-t border-slate-100 pt-7 dark:border-slate-800">
             {content.sections.map((section) => (
               <section key={section.heading}>
-                <h2 className="font-display text-lg font-bold text-navy-900">{section.heading}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{section.body}</p>
+                <h2 className="font-display text-lg font-bold text-navy-900 dark:text-white">
+                  {section.heading}
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                  {section.body}
+                </p>
               </section>
             ))}
           </div>
 
           {pageKey === 'contact' && (
-            <div className="mt-8 flex items-start gap-3 rounded-xl border border-navy-100 bg-navy-50/70 p-4 text-xs text-slate-700">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+            <div className="mt-8 flex items-start gap-3 rounded-xl border border-navy-100 bg-navy-50/70 p-4 text-xs text-slate-700 dark:border-slate-700 dark:bg-navy-950/80 dark:text-slate-300">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
               <p>
                 Contact form submission is intentionally disabled until a live backend API or email
                 service is connected, ensuring no messages appear sent when unrouted.
