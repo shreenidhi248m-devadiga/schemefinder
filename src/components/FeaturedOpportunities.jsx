@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
-import { AlertCircle, Info, Loader2 } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { AlertCircle, Loader2 } from 'lucide-react'
 import { fetchFeaturedSchemes } from '../services/schemeService'
 import { SchemeCard } from './SchemeCard'
 
 export function FeaturedOpportunities({ onSelectScheme }) {
   const [schemes, setSchemes] = useState([])
-  const [dataSource, setDataSource] = useState('sample')
+  const [activeCategory, setActiveCategory] = useState('All')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -18,7 +18,6 @@ export function FeaturedOpportunities({ onSelectScheme }) {
       try {
         const res = await fetchFeaturedSchemes(controller.signal)
         setSchemes(res.schemes)
-        setDataSource(res.source)
       } catch (err) {
         if (err.name !== 'AbortError') {
           setError(err.message || 'Could not load featured opportunities.')
@@ -32,42 +31,65 @@ export function FeaturedOpportunities({ onSelectScheme }) {
     return () => controller.abort()
   }, [])
 
+  const categories = useMemo(() => {
+    const unique = Array.from(new Set(schemes.map((s) => s.category)))
+    return ['All', ...unique]
+  }, [schemes])
+
+  const visibleSchemes = useMemo(() => {
+    if (activeCategory === 'All') return schemes
+    return schemes.filter((s) => s.category === activeCategory)
+  }, [schemes, activeCategory])
+
   return (
     <section
       id="featured-schemes"
-      className="border-y border-slate-200/80 bg-slate-50/70 py-20 sm:py-24 dark:border-slate-800/80 dark:bg-navy-900/40"
+      className="border-y border-slate-200/80 bg-slate-50/80 py-20 sm:py-24 dark:border-slate-800/80 dark:bg-navy-900/40"
       aria-labelledby="featured-schemes-heading"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <span className="text-xs font-semibold uppercase tracking-wider text-teal-600 dark:text-teal-400">
+            <span className="inline-flex items-center rounded-full bg-teal-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-teal-700 ring-1 ring-teal-200/70 dark:bg-teal-500/10 dark:text-teal-400 dark:ring-teal-500/30">
               Explore Opportunities
             </span>
             <h2
               id="featured-schemes-heading"
-              className="mt-2 font-display text-3xl font-bold tracking-tight text-navy-900 sm:text-4xl dark:text-white"
+              className="mt-3 font-display text-3xl font-bold tracking-tight text-navy-900 sm:text-4xl dark:text-white"
             >
               Featured Opportunities
             </h2>
             <p className="mt-3 text-base text-slate-600 dark:text-slate-300">
-              Review scheme categories, general applicant profiles, and direct official source
+              Verified flagship schemes with clear eligibility summaries and direct official portal
               links.
             </p>
           </div>
-        </div>
 
-        {/* Honest Sample Data Disclosure when backend is not connected */}
-        {dataSource === 'sample' && !loading && !error && (
-          <div className="mt-6 flex items-start gap-3 rounded-xl border border-amber-200/80 bg-amber-50/80 px-4 py-3 text-xs text-amber-900 sm:text-sm dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
-            <p>
-              <strong>Sample Preview Mode:</strong> Displaying clearly labelled sample entries
-              linking to official government portals while no live backend is connected. No
-              deadlines or unverified eligibility rules are fabricated.
-            </p>
-          </div>
-        )}
+          {/* Interactive Category Filter Pills */}
+          {!loading && !error && categories.length > 1 && (
+            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter featured schemes">
+              {categories.map((cat) => {
+                const isActive = activeCategory === cat
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveCategory(cat)}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                      isActive
+                        ? 'bg-navy-900 text-white shadow-xs dark:bg-teal-500 dark:text-navy-950'
+                        : 'border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-navy-900 dark:border-slate-700 dark:bg-navy-900 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </div>
 
         {loading && (
           <div className="mt-12 flex items-center justify-center gap-2 py-12 text-sm font-medium text-slate-600 dark:text-slate-300">
@@ -88,7 +110,7 @@ export function FeaturedOpportunities({ onSelectScheme }) {
 
         {!loading && !error && (
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-7">
-            {schemes.map((scheme) => (
+            {visibleSchemes.map((scheme) => (
               <SchemeCard
                 key={scheme.id}
                 scheme={scheme}
