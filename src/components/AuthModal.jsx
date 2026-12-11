@@ -13,10 +13,8 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
     fullName: '',
     email: '',
     password: '',
-    phone: '',
     state: '',
     educationLevel: '',
-    category: '',
   })
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
@@ -61,13 +59,6 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
     if (!values.password || values.password.length < 8) {
       next.password = 'Password must be at least 8 characters long.'
     }
-    if (isSignup && values.phone.trim()) {
-      const phone = values.phone.trim()
-      const digits = phone.replace(/\D/g, '')
-      if (!/^\+?[\d\s()-]+$/.test(phone) || digits.length < 7 || digits.length > 15) {
-        next.phone = 'Enter a valid phone number, including country code if needed.'
-      }
-    }
     setErrors(next)
     return Object.keys(next).length === 0
   }
@@ -99,10 +90,8 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
                 fullName: values.fullName.trim(),
                 email: values.email.trim(),
                 password: values.password,
-                ...(values.phone.trim() ? { phone: values.phone.trim() } : {}),
                 ...(values.state ? { state: values.state } : {}),
                 ...(values.educationLevel ? { educationLevel: values.educationLevel } : {}),
-                ...(values.category ? { category: values.category } : {}),
               }
             : { email: values.email.trim(), password: values.password }
         ),

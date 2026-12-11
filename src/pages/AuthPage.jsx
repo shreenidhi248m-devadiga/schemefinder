@@ -1,6 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { AlertCircle, ArrowLeft, Info, Loader2, Lock, Mail, ShieldCheck, User } from 'lucide-react'
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Info,
+  Loader2,
+  Lock,
+  Mail,
+  ShieldCheck,
+  User,
+} from 'lucide-react'
 import { isBackendConfigured } from '../services/schemeService'
 import { useAuth } from '../context/AuthContext'
 import { EDUCATION_LEVELS, SCHEME_CATEGORIES } from '../data/options'
@@ -21,10 +31,8 @@ export function AuthPage({ mode = 'login' }) {
     fullName: '',
     email: '',
     password: '',
-    phone: '',
     state: '',
     educationLevel: '',
-    category: '',
   })
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
@@ -51,13 +59,6 @@ export function AuthPage({ mode = 'login' }) {
     }
     if (!values.password || values.password.length < 8) {
       next.password = 'Password must be at least 8 characters long.'
-    }
-    if (isSignup && values.phone.trim()) {
-      const phone = values.phone.trim()
-      const digits = phone.replace(/\D/g, '')
-      if (!/^\+?[\d\s()-]+$/.test(phone) || digits.length < 7 || digits.length > 15) {
-        next.phone = 'Enter a valid phone number, including country code if needed.'
-      }
     }
     setErrors(next)
     return Object.keys(next).length === 0
@@ -90,10 +91,8 @@ export function AuthPage({ mode = 'login' }) {
                 fullName: values.fullName.trim(),
                 email: values.email.trim(),
                 password: values.password,
-                ...(values.phone.trim() ? { phone: values.phone.trim() } : {}),
                 ...(values.state ? { state: values.state } : {}),
                 ...(values.educationLevel ? { educationLevel: values.educationLevel } : {}),
-                ...(values.category ? { category: values.category } : {}),
               }
             : { email: values.email.trim(), password: values.password }
         ),
@@ -126,18 +125,20 @@ export function AuthPage({ mode = 'login' }) {
     'block w-full rounded-xl border bg-slate-50/60 py-2.5 pr-3.5 pl-10 text-sm text-navy-900 focus:bg-white focus:outline-none focus:ring-2 dark:bg-navy-950/70 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-navy-950'
 
   return (
-    <main className="min-h-[calc(100vh-14rem)] bg-slate-50/80 py-14 sm:py-20 dark:bg-navy-950">
-      <div className="mx-auto max-w-lg px-4 sm:px-6">
+    <main className="min-h-[calc(100vh-14rem)] bg-slate-50/80 py-2 sm:py-4 dark:bg-navy-950">
+      <div className="w-full px-4 sm:px-6">
         <Link
           to="/"
-          className="group inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/90 py-1.5 pr-4 pl-1.5 text-sm font-semibold text-navy-800 shadow-sm transition-all hover:border-teal-300 hover:bg-teal-50 hover:text-navy-900 hover:shadow-md dark:border-slate-700 dark:bg-navy-900/80 dark:text-slate-200 dark:hover:border-teal-500/50 dark:hover:bg-navy-800 dark:hover:text-white"
+          className="group inline-flex w-fit items-center gap-2 rounded-full border border-slate-200 bg-white/90 py-1.5 pr-4 pl-1.5 text-sm font-semibold text-navy-800 shadow-sm transition-all hover:border-teal-300 hover:bg-teal-50 hover:text-navy-900 hover:shadow-md dark:border-slate-700 dark:bg-navy-900/80 dark:text-slate-200 dark:hover:border-teal-500/50 dark:hover:bg-navy-800 dark:hover:text-white"
         >
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-navy-50 text-navy-700 transition-colors group-hover:bg-teal-600 group-hover:text-white dark:bg-navy-800 dark:text-teal-300 dark:group-hover:bg-teal-500 dark:group-hover:text-navy-950">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </span>
           <span>Back to Home</span>
         </Link>
+      </div>
 
+      <div className={`mx-auto px-4 sm:px-6 ${isSignup ? 'max-w-3xl' : 'max-w-lg'}`}>
         {redirectTarget === 'eligibility' && (
           <div className="mt-5 rounded-xl border border-teal-200 bg-teal-50/80 p-3.5 text-xs text-teal-900 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-200">
             <div className="flex items-start gap-2.5">
@@ -167,27 +168,33 @@ export function AuthPage({ mode = 'login' }) {
           </div>
         )}
 
-        <div className="mt-4 rounded-2xl border border-teal-300/70 bg-gradient-to-br from-[#E1ECF8] via-[#EEF4FB] to-[#D8F3ED] p-6 shadow-xl shadow-navy-900/10 ring-1 ring-navy-900/5 sm:p-8 dark:border-teal-500/25 dark:from-navy-900 dark:via-[#0D2342] dark:to-[#0B2E3C] dark:shadow-black/30 dark:ring-white/10">
-          <div className="relative mb-6 overflow-hidden rounded-2xl bg-gradient-to-br from-navy-900 via-navy-800 to-teal-700 px-5 py-5 text-center text-white shadow-lg shadow-navy-900/15 dark:from-navy-800 dark:via-navy-800 dark:to-teal-800">
-            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
+        <div className="mt-1 rounded-2xl border border-teal-300/70 bg-gradient-to-br from-[#E1ECF8] via-[#EEF4FB] to-[#D8F3ED] p-4 shadow-xl shadow-navy-900/10 ring-1 ring-navy-900/5 sm:p-6 dark:border-teal-500/25 dark:from-navy-900 dark:via-[#0D2342] dark:to-[#0B2E3C] dark:shadow-black/30 dark:ring-white/10">
+          <div className="relative mb-4 flex items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-br from-navy-900 via-navy-800 to-teal-700 px-4 py-3.5 text-left text-white shadow-lg shadow-navy-900/15 dark:from-navy-800 dark:via-navy-800 dark:to-teal-800">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
               <ShieldCheck className="h-5 w-5 text-teal-300" aria-hidden="true" />
             </span>
-            <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.18em] text-teal-200">
-              {isSignup ? 'Your next step starts here' : 'Good to see you again'}
-            </p>
-            <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-white">
-              {isSignup ? "Let's find your next opportunity." : 'Welcome back!'}
-            </h1>
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-200">
-              {isSignup
-                ? 'Create your account to discover scholarships and schemes that match your goals.'
-                : 'Pick up where you left off and discover support for your goals.'}
-            </p>
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-teal-200">
+                {isSignup ? 'Your next step starts here' : 'Good to see you again'}
+              </p>
+              <h1 className="mt-0.5 font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
+                {isSignup ? "Let's find your next opportunity." : 'Welcome back!'}
+              </h1>
+              <p className="mt-1 text-xs leading-relaxed text-slate-200 sm:text-sm">
+                {isSignup
+                  ? 'Create your account to discover scholarships and schemes that match your goals.'
+                  : 'Pick up where you left off and discover support for your goals.'}
+              </p>
+            </div>
           </div>
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            className={`mt-4 ${isSignup ? 'grid gap-3 sm:grid-cols-2' : 'space-y-4'}`}
+          >
             {isSignup && (
-              <div>
+              <div className="sm:col-span-2">
                 <label
                   htmlFor="auth-name"
                   className="block text-sm font-semibold text-navy-900 dark:text-slate-100"
@@ -212,7 +219,7 @@ export function AuthPage({ mode = 'login' }) {
                       errors.fullName
                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200 dark:border-rose-500 dark:focus:ring-rose-500/20'
                         : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20 dark:border-slate-700 dark:focus:border-teal-400'
-                    }`}
+                    } ${isSignup ? 'sm:col-span-2' : ''}`}
                   />
                 </div>
                 {errors.fullName && (
@@ -223,7 +230,7 @@ export function AuthPage({ mode = 'login' }) {
               </div>
             )}
 
-            <div>
+            <div className={isSignup ? 'sm:col-span-2' : ''}>
               <label
                 htmlFor="auth-email"
                 className="block text-sm font-semibold text-navy-900 dark:text-slate-100"
@@ -258,16 +265,7 @@ export function AuthPage({ mode = 'login' }) {
               )}
             </div>
 
-            {isSignup && (
-              <SignupProfileFields
-                idPrefix="auth"
-                values={values}
-                errors={errors}
-                onChange={handleChange}
-              />
-            )}
-
-            <div>
+            <div className={isSignup ? 'sm:col-span-2' : ''}>
               <label
                 htmlFor="auth-password"
                 className="block text-sm font-semibold text-navy-900 dark:text-slate-100"
@@ -302,6 +300,15 @@ export function AuthPage({ mode = 'login' }) {
               )}
             </div>
 
+            {isSignup && (
+              <SignupProfileFields
+                idPrefix="auth"
+                values={values}
+                errors={errors}
+                onChange={handleChange}
+              />
+            )}
+
             {statusMessage && (
               <div
                 role={statusMessage.type === 'error' ? 'alert' : 'status'}
@@ -309,7 +316,7 @@ export function AuthPage({ mode = 'login' }) {
                   statusMessage.type === 'error'
                     ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/50 dark:text-rose-200'
                     : 'border-navy-100 bg-navy-50 text-slate-700 dark:border-slate-700 dark:bg-navy-950/80 dark:text-slate-300'
-                }`}
+                } ${isSignup ? 'sm:col-span-2' : ''}`}
               >
                 {statusMessage.type === 'error' ? (
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
@@ -323,7 +330,7 @@ export function AuthPage({ mode = 'login' }) {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-5 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-navy-800 disabled:cursor-not-allowed disabled:opacity-70 dark:bg-teal-500 dark:text-navy-950 dark:hover:bg-teal-400"
+              className={`inline-flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-5 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-navy-800 disabled:cursor-not-allowed disabled:opacity-70 dark:bg-teal-500 dark:text-navy-950 dark:hover:bg-teal-400 ${isSignup ? 'mt-4 sm:col-span-2 sm:mx-auto sm:max-w-sm' : ''}`}
             >
               {submitting ? (
                 <>
@@ -336,29 +343,30 @@ export function AuthPage({ mode = 'login' }) {
             </button>
           </form>
 
-          <p className="mt-6 text-center text-xs text-slate-600 dark:text-slate-400">
+          <div className="mt-3 flex flex-col items-center justify-center gap-3 border-t border-navy-100/80 pt-3 text-sm sm:flex-row dark:border-slate-700">
             {isSignup ? (
               <>
-                Already have an account?{' '}
+                <span className="text-slate-600 dark:text-slate-400">Already have an account?</span>
                 <Link
                   to={redirectTarget ? `/login?redirect=${redirectTarget}` : '/login'}
-                  className="font-semibold text-teal-700 hover:underline dark:text-teal-400"
+                  className="font-semibold text-teal-700 transition-colors hover:text-teal-800 hover:underline dark:text-teal-400 dark:hover:text-teal-300"
                 >
                   Login
                 </Link>
               </>
             ) : (
               <>
-                New to SchemeFinder AI?{' '}
+                <span className="text-slate-600 dark:text-slate-400">New to SchemeFinder AI?</span>
                 <Link
                   to={redirectTarget ? `/signup?redirect=${redirectTarget}` : '/signup'}
-                  className="font-semibold text-teal-700 hover:underline dark:text-teal-400"
+                  className="group inline-flex items-center gap-2 rounded-xl border border-teal-200 bg-white px-4 py-2 font-semibold text-teal-800 shadow-sm transition-all hover:-translate-y-0.5 hover:border-teal-400 hover:bg-teal-50 hover:shadow-md dark:border-teal-500/30 dark:bg-navy-800 dark:text-teal-300 dark:hover:bg-navy-700"
                 >
                   Get Started Free
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
               </>
             )}
-          </p>
+          </div>
         </div>
       </div>
     </main>
