@@ -4,7 +4,7 @@ export function SchemeCard({ scheme, onViewDetails }) {
   const hasVerifiedLastDate = Boolean(scheme.lastDate)
 
   return (
-    <article className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-teal-400/80 hover:shadow-lg dark:border-slate-800 dark:bg-navy-900 dark:hover:border-teal-500/60">
+    <article className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-teal-200/70 bg-gradient-to-br from-[#EDF5FD] via-[#F8FBFF] to-[#E6FAF5] p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-teal-400/80 hover:shadow-lg dark:border-slate-800 dark:from-navy-900 dark:via-[#0D2342] dark:to-[#0B2E3C] dark:hover:border-teal-500/60">
       {/* Subtle left accent bar */}
       <div
         className="absolute inset-y-0 left-0 w-1 bg-slate-200 transition-colors group-hover:bg-teal-500 dark:bg-navy-800 dark:group-hover:bg-teal-400"

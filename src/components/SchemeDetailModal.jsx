@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Calendar, CheckCircle2, ExternalLink, Info, Users, X } from 'lucide-react'
+import { CheckCircle2, ExternalLink, Info, X } from 'lucide-react'
 
 export function SchemeDetailModal({ scheme, onClose }) {
   useEffect(() => {
@@ -22,7 +22,7 @@ export function SchemeDetailModal({ scheme, onClose }) {
       onClick={onClose}
     >
       <div
-        className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl sm:p-8 dark:border-slate-700 dark:bg-navy-900"
+        className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-navy-100 bg-navy-100 p-6 shadow-2xl sm:p-8 dark:border-slate-700 dark:bg-navy-900"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -59,39 +59,34 @@ export function SchemeDetailModal({ scheme, onClose }) {
           </p>
         )}
 
-        <div className="mt-5 space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-navy-950/70">
-          <div className="flex items-start gap-2.5 text-sm">
-            <Users className="mt-0.5 h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-            <div>
-              <span className="font-semibold text-navy-900 dark:text-slate-100">
-                Eligible Applicants:{' '}
+        <div className="mt-5 rounded-xl border border-navy-100 bg-navy-100 p-4 dark:border-slate-700 dark:bg-navy-950/70">
+          <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
+            <li className="flex items-start gap-2">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600 dark:bg-teal-400" aria-hidden="true" />
+              <span>
+                <strong className="font-semibold text-navy-900 dark:text-slate-100">Who can apply:</strong>{' '}
+                {scheme.eligibleApplicants}
               </span>
-              <span className="text-slate-700 dark:text-slate-300">{scheme.eligibleApplicants}</span>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-2.5 text-sm">
-            <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-            <div>
-              <span className="font-semibold text-navy-900 dark:text-slate-100">
-                Application Window:{' '}
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600 dark:bg-teal-400" aria-hidden="true" />
+              <span>
+                <strong className="font-semibold text-navy-900 dark:text-slate-100">When to apply:</strong>{' '}
+                {scheme.lastDate || 'Check the official website for current dates.'}
               </span>
-              <span className="text-slate-700 dark:text-slate-300">
-                {scheme.lastDate || 'Check the official portal for current dates'}
-              </span>
-            </div>
-          </div>
+            </li>
+          </ul>
         </div>
 
-        <div className="mt-5">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Key Eligibility Requirements
+        <div className="mt-5 rounded-xl border border-navy-800 bg-navy-900 p-4 shadow-sm sm:p-5 dark:border-slate-700 dark:bg-navy-800">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-teal-200">
+            Eligibility Requirements
           </h3>
-          <ul className="mt-2.5 space-y-2 text-sm text-slate-700 dark:text-slate-300">
+          <ul className="mt-2.5 space-y-2 text-sm text-slate-100">
             {scheme.keyRequirements.map((req, idx) => (
               <li key={idx} className="flex items-start gap-2">
                 <span
-                  className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600 dark:bg-teal-400"
+                  className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-400"
                   aria-hidden="true"
                 />
                 <span>{req}</span>
@@ -100,16 +95,21 @@ export function SchemeDetailModal({ scheme, onClose }) {
           </ul>
         </div>
 
-        <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-navy-100 bg-navy-50/60 p-3.5 text-xs text-slate-600 dark:border-slate-700 dark:bg-navy-950/80 dark:text-slate-300">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-navy-800 dark:text-teal-400" aria-hidden="true" />
-          <p>
-            SchemeFinder AI is an independent discovery tool. Always review official rules,
-            required documents, and active deadlines on{' '}
-            <span className="font-semibold text-navy-900 dark:text-white">
-              {scheme.officialPortalName}
-            </span>{' '}
-            before submitting an application.
-          </p>
+        <div className="mt-6 flex items-start gap-3 rounded-xl border border-teal-200 border-l-4 border-l-teal-600 bg-teal-50 p-4 text-xs text-slate-700 dark:border-teal-500/30 dark:border-l-teal-400 dark:bg-teal-500/10 dark:text-slate-300">
+          <Info className="mt-0.5 h-5 w-5 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
+          <div>
+            <p className="text-sm font-bold text-navy-900 dark:text-white">
+              Important before you apply
+            </p>
+            <p className="mt-1 leading-relaxed">
+              SchemeFinder AI is an independent guide. Confirm the latest rules, documents, and
+              deadlines on{' '}
+              <span className="font-semibold text-navy-900 dark:text-white">
+                {scheme.officialPortalName}
+              </span>{' '}
+              before applying.
+            </p>
+          </div>
         </div>
 
         <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

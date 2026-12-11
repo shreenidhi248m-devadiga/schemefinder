@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { AlertCircle, ArrowLeft, Info, Loader2, Lock, Mail, User } from 'lucide-react'
+import { AlertCircle, ArrowLeft, Info, Loader2, Lock, Mail, ShieldCheck, User } from 'lucide-react'
 import { isBackendConfigured } from '../services/schemeService'
 import { useAuth } from '../context/AuthContext'
 import { EDUCATION_LEVELS, SCHEME_CATEGORIES } from '../data/options'
@@ -127,12 +127,14 @@ export function AuthPage({ mode = 'login' }) {
 
   return (
     <main className="min-h-[calc(100vh-14rem)] bg-slate-50/80 py-14 sm:py-20 dark:bg-navy-950">
-      <div className="mx-auto max-w-md px-4 sm:px-6">
+      <div className="mx-auto max-w-lg px-4 sm:px-6">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 transition-colors hover:text-navy-900 dark:text-slate-400 dark:hover:text-white"
+          className="group inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/90 py-1.5 pr-4 pl-1.5 text-sm font-semibold text-navy-800 shadow-sm transition-all hover:border-teal-300 hover:bg-teal-50 hover:text-navy-900 hover:shadow-md dark:border-slate-700 dark:bg-navy-900/80 dark:text-slate-200 dark:hover:border-teal-500/50 dark:hover:bg-navy-800 dark:hover:text-white"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-navy-50 text-navy-700 transition-colors group-hover:bg-teal-600 group-hover:text-white dark:bg-navy-800 dark:text-teal-300 dark:group-hover:bg-teal-500 dark:group-hover:text-navy-950">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          </span>
           <span>Back to Home</span>
         </Link>
 
@@ -165,19 +167,25 @@ export function AuthPage({ mode = 'login' }) {
           </div>
         )}
 
-        <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-navy-900">
-          <div className="text-center">
-            <h1 className="font-display text-2xl font-bold text-navy-900 dark:text-white">
-              {isSignup ? 'Create Your Free Account' : 'Welcome Back'}
+        <div className="mt-4 rounded-2xl border border-teal-300/70 bg-gradient-to-br from-[#E1ECF8] via-[#EEF4FB] to-[#D8F3ED] p-6 shadow-xl shadow-navy-900/10 ring-1 ring-navy-900/5 sm:p-8 dark:border-teal-500/25 dark:from-navy-900 dark:via-[#0D2342] dark:to-[#0B2E3C] dark:shadow-black/30 dark:ring-white/10">
+          <div className="relative mb-6 overflow-hidden rounded-2xl bg-gradient-to-br from-navy-900 via-navy-800 to-teal-700 px-5 py-5 text-center text-white shadow-lg shadow-navy-900/15 dark:from-navy-800 dark:via-navy-800 dark:to-teal-800">
+            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
+              <ShieldCheck className="h-5 w-5 text-teal-300" aria-hidden="true" />
+            </span>
+            <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.18em] text-teal-200">
+              {isSignup ? 'Your next step starts here' : 'Good to see you again'}
+            </p>
+            <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-white">
+              {isSignup ? "Let's find your next opportunity." : 'Welcome back!'}
             </h1>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-200">
               {isSignup
-                ? 'Start discovering schemes and scholarships aligned with your eligibility.'
-                : 'Sign in to continue checking your eligible schemes and saved opportunities.'}
+                ? 'Create your account to discover scholarships and schemes that match your goals.'
+                : 'Pick up where you left off and discover support for your goals.'}
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             {isSignup && (
               <div>
                 <label
