@@ -53,9 +53,11 @@ export function SchemeDetailModal({ scheme, onClose }) {
           {scheme.name}
         </h2>
 
-        <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-          {scheme.summary}
-        </p>
+        {(scheme.shortDescription || scheme.summary) && (
+          <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            {scheme.shortDescription || scheme.summary}
+          </p>
+        )}
 
         <div className="mt-5 space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-navy-950/70">
           <div className="flex items-start gap-2.5 text-sm">

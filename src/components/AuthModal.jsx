@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AlertCircle, Info, Loader2, Lock, Mail, ShieldCheck, User, X } from 'lucide-react'
 import { isBackendConfigured } from '../services/schemeService'
 import { useAuth } from '../context/AuthContext'
+import { SignupProfileFields } from './SignupProfileFields'
 
 export function AuthModal({ open, onClose, onAuthSuccess }) {
   const [mode, setMode] = useState('signup')
@@ -12,6 +13,10 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
     fullName: '',
     email: '',
     password: '',
+    phone: '',
+    state: '',
+    educationLevel: '',
+    category: '',
   })
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
@@ -56,6 +61,13 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
     if (!values.password || values.password.length < 8) {
       next.password = 'Password must be at least 8 characters long.'
     }
+    if (isSignup && values.phone.trim()) {
+      const phone = values.phone.trim()
+      const digits = phone.replace(/\D/g, '')
+      if (!/^\+?[\d\s()-]+$/.test(phone) || digits.length < 7 || digits.length > 15) {
+        next.phone = 'Enter a valid phone number, including country code if needed.'
+      }
+    }
     setErrors(next)
     return Object.keys(next).length === 0
   }
@@ -87,6 +99,10 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
                 fullName: values.fullName.trim(),
                 email: values.email.trim(),
                 password: values.password,
+                ...(values.phone.trim() ? { phone: values.phone.trim() } : {}),
+                ...(values.state ? { state: values.state } : {}),
+                ...(values.educationLevel ? { educationLevel: values.educationLevel } : {}),
+                ...(values.category ? { category: values.category } : {}),
               }
             : { email: values.email.trim(), password: values.password }
         ),
@@ -117,46 +133,54 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/65 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-navy-950/70 p-3 backdrop-blur-md sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-lg"
+        className={`relative my-auto w-full ${isSignup ? 'max-w-2xl' : 'max-w-lg'}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Prompt Banner Above the Form Card */}
-        <div className="mb-3 rounded-xl border border-teal-300/60 bg-navy-900/95 px-5 py-3.5 text-white shadow-lg backdrop-blur-md dark:border-teal-500/40 dark:bg-navy-900">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <ShieldCheck className="h-5 w-5 shrink-0 text-teal-400" aria-hidden="true" />
-              <p className="text-sm font-semibold text-white sm:text-[15px]">
-                Sign in or create a free account to view schemes
-              </p>
+        <div className="mb-3 overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-navy-900 via-navy-900 to-teal-800 px-5 py-3 text-white shadow-xl shadow-navy-950/20 sm:px-6">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
+                <ShieldCheck className="h-5 w-5 text-teal-300" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-teal-200">
+                  Your next opportunity starts here
+                </p>
+                <p className="mt-0.5 text-sm font-semibold text-white sm:text-[15px]">
+                  Sign in or create a free account to find schemes
+                </p>
+              </div>
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1 text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+              className="shrink-0 rounded-lg p-2 text-slate-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-white"
               aria-label="Close login modal"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>
 
         {/* Clean Form Card */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-navy-900">
+        <div className="overflow-hidden rounded-2xl border border-white/70 bg-white shadow-2xl shadow-navy-950/25 dark:border-slate-700 dark:bg-navy-900">
           {/* Segmented Tabs */}
-          <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50 p-1.5 dark:border-slate-800 dark:bg-navy-950">
+          <div className="grid grid-cols-2 border-b border-slate-200/80 bg-slate-50/90 p-1.5 dark:border-slate-800 dark:bg-navy-950">
             <button
               type="button"
               onClick={() => handleModeSwitch('signup')}
+              aria-pressed={isSignup}
               className={`rounded-xl py-2 text-xs font-semibold transition-all ${
                 isSignup
-                  ? 'bg-white text-navy-900 shadow-xs dark:bg-navy-800 dark:text-white'
+                  ? 'bg-white text-navy-900 shadow-sm ring-1 ring-slate-200/80 dark:bg-navy-800 dark:text-white dark:ring-slate-700'
                   : 'text-slate-600 hover:text-navy-900 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
@@ -165,9 +189,10 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
             <button
               type="button"
               onClick={() => handleModeSwitch('login')}
+              aria-pressed={!isSignup}
               className={`rounded-xl py-2 text-xs font-semibold transition-all ${
                 !isSignup
-                  ? 'bg-white text-navy-900 shadow-xs dark:bg-navy-800 dark:text-white'
+                  ? 'bg-white text-navy-900 shadow-sm ring-1 ring-slate-200/80 dark:bg-navy-800 dark:text-white dark:ring-slate-700'
                   : 'text-slate-600 hover:text-navy-900 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
@@ -175,22 +200,26 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
             </button>
           </div>
 
-          <div className="p-6 sm:p-7">
+          <div className="p-4 sm:p-5">
             <div className="text-center">
               <h2
                 id="auth-modal-title"
-                className="font-display text-xl font-bold text-navy-900 dark:text-white"
+                className="font-display text-2xl font-bold tracking-tight text-navy-900 dark:text-white"
               >
                 {isSignup ? 'Get Started Free' : 'Welcome Back'}
               </h2>
-              <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+              <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
                 {isSignup
                   ? 'Enter your details below to create your account.'
                   : 'Sign in with your email and password to continue.'}
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className={`mt-4 ${isSignup ? 'grid gap-2.5 sm:grid-cols-2' : 'space-y-3.5'}`}
+            >
               {isSignup && (
                 <div>
                   <label
@@ -271,6 +300,15 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
                 )}
               </div>
 
+              {isSignup && (
+                <SignupProfileFields
+                  idPrefix="modal-auth"
+                  values={values}
+                  errors={errors}
+                  onChange={handleChange}
+                />
+              )}
+
               <div>
                 <label
                   htmlFor="modal-auth-password"
@@ -317,7 +355,7 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
                     statusMessage.type === 'error'
                       ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/50 dark:text-rose-200'
                       : 'border-navy-100 bg-navy-50 text-slate-700 dark:border-slate-700 dark:bg-navy-950/80 dark:text-slate-300'
-                  }`}
+                  } ${isSignup ? 'sm:col-span-2' : ''}`}
                 >
                   {statusMessage.type === 'error' ? (
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
@@ -331,7 +369,7 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-navy-900 to-teal-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:from-navy-800 hover:to-teal-600 disabled:cursor-not-allowed disabled:opacity-70 dark:from-teal-500 dark:to-teal-400 dark:text-navy-950 dark:hover:from-teal-400 dark:hover:to-teal-300"
+                className={`inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-navy-900 to-teal-700 px-5 py-3.5 text-sm font-semibold text-white shadow-md shadow-teal-900/15 transition-all hover:-translate-y-0.5 hover:from-navy-800 hover:to-teal-600 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0 dark:from-teal-500 dark:to-teal-400 dark:text-navy-950 dark:hover:from-teal-400 dark:hover:to-teal-300 ${isSignup ? 'sm:col-span-1' : ''}`}
               >
                 {submitting ? (
                   <>
@@ -343,6 +381,11 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
                 )}
               </button>
             </form>
+
+            <p className="mt-3 flex items-center justify-center gap-1.5 text-[10px] font-medium text-slate-500 dark:text-slate-400">
+              <ShieldCheck className="h-3.5 w-3.5 text-teal-700 dark:text-teal-400" aria-hidden="true" />
+              Your details are kept private and secure
+            </p>
           </div>
         </div>
       </div>

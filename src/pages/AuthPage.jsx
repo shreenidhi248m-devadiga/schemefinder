@@ -4,6 +4,7 @@ import { AlertCircle, ArrowLeft, Info, Loader2, Lock, Mail, User } from 'lucide-
 import { isBackendConfigured } from '../services/schemeService'
 import { useAuth } from '../context/AuthContext'
 import { EDUCATION_LEVELS, SCHEME_CATEGORIES } from '../data/options'
+import { SignupProfileFields } from '../components/SignupProfileFields'
 
 export function AuthPage({ mode = 'login' }) {
   const isSignup = mode === 'signup'
@@ -20,6 +21,10 @@ export function AuthPage({ mode = 'login' }) {
     fullName: '',
     email: '',
     password: '',
+    phone: '',
+    state: '',
+    educationLevel: '',
+    category: '',
   })
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
@@ -46,6 +51,13 @@ export function AuthPage({ mode = 'login' }) {
     }
     if (!values.password || values.password.length < 8) {
       next.password = 'Password must be at least 8 characters long.'
+    }
+    if (isSignup && values.phone.trim()) {
+      const phone = values.phone.trim()
+      const digits = phone.replace(/\D/g, '')
+      if (!/^\+?[\d\s()-]+$/.test(phone) || digits.length < 7 || digits.length > 15) {
+        next.phone = 'Enter a valid phone number, including country code if needed.'
+      }
     }
     setErrors(next)
     return Object.keys(next).length === 0
@@ -74,7 +86,15 @@ export function AuthPage({ mode = 'login' }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(
           isSignup
-            ? { fullName: values.fullName.trim(), email: values.email.trim(), password: values.password }
+            ? {
+                fullName: values.fullName.trim(),
+                email: values.email.trim(),
+                password: values.password,
+                ...(values.phone.trim() ? { phone: values.phone.trim() } : {}),
+                ...(values.state ? { state: values.state } : {}),
+                ...(values.educationLevel ? { educationLevel: values.educationLevel } : {}),
+                ...(values.category ? { category: values.category } : {}),
+              }
             : { email: values.email.trim(), password: values.password }
         ),
       })
@@ -229,6 +249,15 @@ export function AuthPage({ mode = 'login' }) {
                 </p>
               )}
             </div>
+
+            {isSignup && (
+              <SignupProfileFields
+                idPrefix="auth"
+                values={values}
+                errors={errors}
+                onChange={handleChange}
+              />
+            )}
 
             <div>
               <label
