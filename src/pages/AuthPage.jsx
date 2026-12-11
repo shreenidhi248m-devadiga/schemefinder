@@ -1,13 +1,20 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AlertCircle, ArrowLeft, Info, Loader2, Lock, Mail, User } from 'lucide-react'
 import { isBackendConfigured } from '../services/schemeService'
+import { useAuth } from '../context/AuthContext'
+import { EDUCATION_LEVELS, SCHEME_CATEGORIES } from '../data/options'
 
 export function AuthPage({ mode = 'login' }) {
   const isSignup = mode === 'signup'
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const redirectTarget = searchParams.get('redirect')
+  const { pendingSearch, setAuthenticatedUser } = useAuth()
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 })
+  }, [mode])
 
   const [values, setValues] = useState({
     fullName: '',
@@ -77,6 +84,9 @@ export function AuthPage({ mode = 'login' }) {
         throw new Error(errData.message || `Authentication request failed (HTTP ${response.status}).`)
       }
 
+      const userData = await response.json().catch(() => ({}))
+      setAuthenticatedUser(userData?.user || { email: values.email.trim() })
+
       if (redirectTarget === 'eligibility') {
         navigate('/#eligibility-search')
       } else {
@@ -106,7 +116,36 @@ export function AuthPage({ mode = 'login' }) {
           <span>Back to Home</span>
         </Link>
 
-        <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-navy-900">
+        {redirectTarget === 'eligibility' && (
+          <div className="mt-5 rounded-xl border border-teal-200 bg-teal-50/80 p-3.5 text-xs text-teal-900 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-200">
+            <div className="flex items-start gap-2.5">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
+              <div className="space-y-1">
+                <p className="font-semibold">
+                  {isSignup
+                    ? 'Create an account to view your eligible schemes.'
+                    : 'Please login or create an account first to find your eligible schemes.'}
+                </p>
+                {pendingSearch && (
+                  <p className="text-[11px] text-teal-800/90 dark:text-teal-300/90">
+                    Saved selection: <span className="font-medium">{pendingSearch.state}</span> ·{' '}
+                    <span className="font-medium">
+                      {EDUCATION_LEVELS.find((l) => l.value === pendingSearch.educationLevel)?.label ||
+                        pendingSearch.educationLevel}
+                    </span>{' '}
+                    ·{' '}
+                    <span className="font-medium">
+                      {SCHEME_CATEGORIES.find((c) => c.value === pendingSearch.category)?.label ||
+                        pendingSearch.category}
+                    </span>
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-navy-900">
           <div className="text-center">
             <h1 className="font-display text-2xl font-bold text-navy-900 dark:text-white">
               {isSignup ? 'Create Your Free Account' : 'Welcome Back'}
@@ -117,16 +156,6 @@ export function AuthPage({ mode = 'login' }) {
                 : 'Sign in to continue checking your eligible schemes and saved opportunities.'}
             </p>
           </div>
-
-          {redirectTarget === 'eligibility' && (
-            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-teal-200 bg-teal-50/70 p-3 text-xs text-teal-900 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-200">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
-              <span>
-                After {isSignup ? 'creating your account' : 'signing in'}, you will be directed to
-                the eligibility search form.
-              </span>
-            </div>
-          )}
 
           <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
             {isSignup && (

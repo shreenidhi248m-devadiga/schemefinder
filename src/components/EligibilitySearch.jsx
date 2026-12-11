@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import {
   AlertCircle,
@@ -13,18 +13,33 @@ import {
 } from 'lucide-react'
 import { EDUCATION_LEVELS, SCHEME_CATEGORIES, STATES_AND_UTS } from '../data/options'
 import { searchEligibleSchemes } from '../services/schemeService'
+import { useAuth } from '../context/AuthContext'
 import { SchemeCard } from './SchemeCard'
+import { AuthModal } from './AuthModal'
 
 export function EligibilitySearch({ onSelectScheme }) {
-  const [formState, setFormState] = useState({
-    state: '',
-    educationLevel: '',
-    category: '',
-  })
+  const { isAuthenticated, pendingSearch, setPendingSearch, clearPendingSearch } = useAuth()
+
+  const [formState, setFormState] = useState(() => ({
+    state: pendingSearch?.state || '',
+    educationLevel: pendingSearch?.educationLevel || '',
+    category: pendingSearch?.category || '',
+  }))
   const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(false)
   const [searchStatus, setSearchStatus] = useState(null)
+  const [authModalOpen, setAuthModalOpen] = useState(false)
   const abortRef = useRef(null)
+
+  useEffect(() => {
+    if (pendingSearch) {
+      setFormState({
+        state: pendingSearch.state || '',
+        educationLevel: pendingSearch.educationLevel || '',
+        category: pendingSearch.category || '',
+      })
+    }
+  }, [pendingSearch])
 
   const handleChange = (field, value) => {
     setFormState((prev) => ({ ...prev, [field]: value }))
@@ -52,10 +67,7 @@ export function EligibilitySearch({ onSelectScheme }) {
     return Object.keys(nextErrors).length === 0
   }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    if (!validate()) return
-
+  const executeSearch = async (criteria) => {
     if (abortRef.current) {
       abortRef.current.abort()
     }
@@ -66,7 +78,8 @@ export function EligibilitySearch({ onSelectScheme }) {
     setSearchStatus(null)
 
     try {
-      const response = await searchEligibleSchemes(formState, controller.signal)
+      const response = await searchEligibleSchemes(criteria, controller.signal)
+      clearPendingSearch()
       if (!response.connected) {
         setSearchStatus({
           type: 'disconnected',
@@ -94,8 +107,21 @@ export function EligibilitySearch({ onSelectScheme }) {
     }
   }
 
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    if (!validate()) return
+
+    if (!isAuthenticated) {
+      setPendingSearch(formState)
+      setAuthModalOpen(true)
+      return
+    }
+
+    await executeSearch(formState)
+  }
+
   const selectBase =
-    'w-full appearance-none rounded-xl border bg-slate-50/80 py-3 pr-10 pl-3.5 text-sm font-medium text-navy-900 transition-all hover:border-slate-400 focus:bg-white focus:outline-none focus:ring-2 dark:bg-navy-950/80 dark:text-slate-100 dark:hover:border-slate-600 dark:focus:bg-navy-950'
+    'w-full appearance-none rounded-xl border bg-white py-3 pr-10 pl-3.5 text-sm font-medium text-navy-900 shadow-xs transition-all hover:border-teal-500/60 focus:bg-white focus:outline-none focus:ring-2 dark:bg-navy-950/90 dark:text-slate-100 dark:hover:border-teal-400/50 dark:focus:bg-navy-950'
 
   return (
     <section
@@ -103,40 +129,51 @@ export function EligibilitySearch({ onSelectScheme }) {
       className="relative z-10 mx-auto -mt-14 max-w-7xl px-4 sm:px-6 lg:px-8"
       aria-labelledby="eligibility-search-heading"
     >
-      <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xl shadow-navy-900/8 ring-1 ring-slate-900/5 dark:border-slate-800 dark:bg-navy-900 dark:shadow-black/40 dark:ring-white/5">
-        {/* Top Navy-Teal Architectural Accent Strip */}
+      <div className="relative overflow-hidden rounded-2xl border border-teal-200/70 bg-gradient-to-br from-[#EDF5FD] via-[#F8FBFF] to-[#E6FAF5] shadow-2xl shadow-navy-900/10 ring-1 ring-navy-900/5 dark:border-teal-500/25 dark:from-navy-900 dark:via-[#0D2342] dark:to-[#0B2E3C] dark:shadow-black/45 dark:ring-white/10">
+        {/* Soft Ambient Corner Shading */}
         <div
-          className="h-1.5 w-full bg-gradient-to-r from-navy-900 via-teal-500 to-navy-900 dark:from-teal-500 dark:via-teal-300 dark:to-navy-700"
+          className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-teal-400/20 blur-3xl dark:bg-teal-500/15"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-navy-700/10 blur-3xl dark:bg-navy-700/30"
           aria-hidden="true"
         />
 
-        <div className="p-6 sm:p-8 lg:p-9">
-          <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-6 sm:flex-row sm:items-center dark:border-slate-800">
-            <div className="flex items-start gap-3.5">
-              <span
-                className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-teal-400 shadow-xs sm:inline-flex dark:bg-teal-500/15 dark:text-teal-400 dark:ring-1 dark:ring-teal-500/30"
-                aria-hidden="true"
-              >
-                <SlidersHorizontal className="h-5 w-5" />
-              </span>
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
-                  Quick Eligibility Check
-                </span>
-                <h2
-                  id="eligibility-search-heading"
-                  className="mt-0.5 font-display text-xl font-bold text-navy-900 sm:text-2xl dark:text-white"
-                >
-                  Search Schemes Tailored to Your Profile
-                </h2>
-              </div>
-            </div>
-            <span className="inline-flex w-fit items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-navy-950 dark:text-slate-300">
-              All 3 fields required
-            </span>
-          </div>
+        {/* Top Navy-Teal Architectural Accent Strip */}
+        <div
+          className="relative h-1.5 w-full bg-gradient-to-r from-navy-900 via-teal-500 to-navy-900 dark:from-teal-500 dark:via-teal-300 dark:to-navy-700"
+          aria-hidden="true"
+        />
 
-          <form onSubmit={handleSubmit} noValidate className="mt-6">
+        {/* Shaded Header Band */}
+        <div className="relative flex flex-col justify-between gap-4 border-b border-navy-900/10 bg-white/50 px-6 py-5 backdrop-blur-xs sm:flex-row sm:items-center sm:px-8 lg:px-9 dark:border-slate-700/60 dark:bg-white/[0.03]">
+          <div className="flex items-start gap-3.5">
+            <span
+              className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-navy-900 to-teal-700 text-teal-300 shadow-sm sm:inline-flex dark:from-teal-500/25 dark:to-teal-500/10 dark:text-teal-300 dark:ring-1 dark:ring-teal-400/30"
+              aria-hidden="true"
+            >
+              <SlidersHorizontal className="h-5 w-5" />
+            </span>
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+                Quick Eligibility Check
+              </span>
+              <h2
+                id="eligibility-search-heading"
+                className="mt-0.5 font-display text-xl font-bold text-navy-900 sm:text-2xl dark:text-white"
+              >
+                Search Schemes Tailored to Your Profile
+              </h2>
+            </div>
+          </div>
+          <span className="inline-flex w-fit items-center rounded-full border border-teal-200/80 bg-white/85 px-3 py-1 text-xs font-semibold text-navy-800 shadow-2xs dark:border-slate-700 dark:bg-navy-950/80 dark:text-slate-200">
+            All 3 fields required
+          </span>
+        </div>
+
+        <div className="relative p-6 sm:p-8 lg:p-9">
+          <form onSubmit={handleSubmit} noValidate>
             <div className="grid grid-cols-1 gap-5 md:grid-cols-12 md:items-start">
               {/* State Selection */}
               <div className="md:col-span-3">
@@ -293,7 +330,7 @@ export function EligibilitySearch({ onSelectScheme }) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-navy-900/15 transition-all hover:-translate-y-0.5 hover:bg-navy-800 disabled:cursor-not-allowed disabled:opacity-70 dark:bg-teal-500 dark:text-navy-950 dark:shadow-teal-500/15 dark:hover:bg-teal-400"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-navy-900 via-navy-800 to-teal-700 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-navy-900/20 transition-all hover:-translate-y-0.5 hover:from-navy-800 hover:to-teal-600 disabled:cursor-not-allowed disabled:opacity-70 dark:from-teal-500 dark:via-teal-400 dark:to-teal-400 dark:text-navy-950 dark:shadow-teal-500/20 dark:hover:from-teal-400 dark:hover:to-teal-300"
                 >
                   {loading ? (
                     <>
@@ -302,7 +339,7 @@ export function EligibilitySearch({ onSelectScheme }) {
                     </>
                   ) : (
                     <>
-                      <Search className="h-4 w-4 text-teal-400 dark:text-navy-950" aria-hidden="true" />
+                      <Search className="h-4 w-4 text-teal-300 dark:text-navy-950" aria-hidden="true" />
                       <span>Find Eligible Schemes</span>
                     </>
                   )}
@@ -311,8 +348,8 @@ export function EligibilitySearch({ onSelectScheme }) {
             </div>
 
             {/* Quick Category Presets */}
-            <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-navy-900/10 pt-4 dark:border-slate-700/60">
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                 Quick select category:
               </span>
               {SCHEME_CATEGORIES.slice(0, 4).map((cat) => {
@@ -322,10 +359,10 @@ export function EligibilitySearch({ onSelectScheme }) {
                     key={cat.value}
                     type="button"
                     onClick={() => handleChange('category', cat.value)}
-                    className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                    className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-all ${
                       active
-                        ? 'bg-teal-600 text-white dark:bg-teal-500 dark:text-navy-950'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-navy-950 dark:text-slate-300 dark:hover:bg-navy-800'
+                        ? 'bg-gradient-to-r from-navy-900 to-teal-700 text-white shadow-xs dark:from-teal-500 dark:to-teal-400 dark:text-navy-950'
+                        : 'bg-white/90 text-navy-800 ring-1 ring-slate-200/90 hover:bg-teal-50 hover:text-teal-800 hover:ring-teal-300 dark:bg-navy-950/80 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-navy-800 dark:hover:ring-teal-500/40'
                     }`}
                   >
                     {cat.label}
@@ -427,6 +464,16 @@ export function EligibilitySearch({ onSelectScheme }) {
           )}
         </div>
       </div>
+
+      <AuthModal
+        open={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        criteria={formState}
+        onAuthSuccess={() => {
+          setAuthModalOpen(false)
+          executeSearch(formState)
+        }}
+      />
     </section>
   )
 }
