@@ -1,6 +1,8 @@
+import { VERIFIED_NSP_SCHOLARSHIPS } from './nspScholarships'
+
 // Verified central government schemes sourced from official portals (December 2026).
 // Deadlines reflect ongoing rolling enrollment or official portal academic cycles.
-export const VERIFIED_SCHEMES = [
+const VERIFIED_CENTRAL_SCHEMES = [
   {
     id: 'pm-usp-csss',
     isSample: false,
@@ -34,8 +36,8 @@ export const VERIFIED_SCHEMES = [
       'Choose this scholarship and enter your study and income details.',
       'Apply before the closing date. Check with your college to see if your form is verified.',
     ],
-    lastDate: 'Check NSP for this year’s dates',
-    verifiedDeadlineIso: null,
+    lastDate: 'Student applications close 31 Dec 2026',
+    verifiedDeadlineIso: '2026-12-31',
     lastVerifiedAt: 'Dec 2026',
     officialPortalName: 'National Scholarship Portal (NSP)',
     officialUrl: 'https://scholarships.gov.in/',
@@ -188,6 +190,158 @@ export const VERIFIED_SCHEMES = [
     officialPortalName: 'PMMVY Official Portal (MWCD)',
     officialUrl: 'https://pmmvy.wcd.gov.in/',
   },
+  {
+    id: 'pm-vishwakarma',
+    isSample: false,
+    name: 'PM Vishwakarma',
+    category: 'Small Business',
+    filterTags: ['Financial Assistance'],
+    educationLevels: ['general', 'pre-matric', 'post-matric', 'diploma', 'undergraduate', 'postgraduate', 'doctoral'],
+    states: ['All India / Central Schemes'],
+    benefitHighlight: 'Tool support up to ₹15,000; loans up to ₹3 lakh',
+    eligibleApplicants: 'Artisans aged 18 or older in one of 18 listed trades',
+    shortDescription: 'Helps traditional artisans with training, tools, loans, and market support.',
+    eligibilitySummary:
+      'Self-employed artisans aged 18 or older in one of 18 listed trades. Only one person per family may apply.',
+    keyRequirements: [
+      'Work with your hands or tools in one of the listed traditional trades.',
+      'Be at least 18 and work for yourself.',
+      'Government workers and their family members cannot apply. Check the official rules for other loan limits.',
+    ],
+    requiredDocuments: [
+      'Aadhaar, mobile number, bank details, and ration card',
+      'If you do not have a ration card, Aadhaar details for your family members',
+    ],
+    benefitsAndLimitations: [
+      'Free skills training and up to ₹15,000 for tools.',
+      'Loans up to ₹1 lakh first, then up to ₹2 lakh more if you meet the rules. The interest rate is 5%.',
+      'Only one person in a family can register.',
+    ],
+    applicationSteps: [
+      'Register on the PM Vishwakarma website or visit a Common Service Centre.',
+      'Complete the trade and identity checks, then follow the steps shown on the official site.',
+    ],
+    lastDate: 'Check the official website',
+    verifiedDeadlineIso: null,
+    lastVerifiedAt: 'Dec 2026',
+    officialPortalName: 'PM Vishwakarma Official Portal',
+    officialUrl: 'https://pmvishwakarma.gov.in/',
+  },
+  {
+    id: 'pm-svanidhi',
+    isSample: false,
+    name: 'PM Street Vendor’s AtmaNirbhar Nidhi (PM SVANidhi)',
+    category: 'Small Business',
+    filterTags: ['Financial Assistance'],
+    educationLevels: ['general', 'pre-matric', 'post-matric', 'diploma', 'undergraduate', 'postgraduate', 'doctoral'],
+    states: ['All India / Central Schemes'],
+    benefitHighlight: 'Street-vendor loans up to ₹50,000',
+    eligibleApplicants: 'Street vendors in areas covered by the scheme',
+    shortDescription: 'Offers working loans to eligible street vendors.',
+    eligibilitySummary:
+      'Street vendors in States or Union Territories that have adopted the scheme. You must meet the vendor ID or survey rules.',
+    keyRequirements: [
+      'Be listed in a local street-vendor survey or have an accepted vendor ID or recommendation.',
+      'The scheme is available only in States and Union Territories that have adopted it.',
+      'Link your mobile number to Aadhaar for online checks.',
+    ],
+    requiredDocuments: [
+      'Vendor ID or a Letter of Recommendation, depending on your case',
+      'Aadhaar-linked mobile number',
+    ],
+    benefitsAndLimitations: [
+      'The official portal lists loan steps of ₹15,000, ₹25,000, and ₹50,000.',
+      'Eligibility and loan approval depend on the scheme rules and lender.',
+    ],
+    applicationSteps: [
+      'Check your vendor status and the documents you need on the official site.',
+      'Apply online or visit a nearby Common Service Centre.',
+    ],
+    lastDate: 'Check the official website',
+    verifiedDeadlineIso: null,
+    lastVerifiedAt: 'Dec 2026',
+    officialPortalName: 'PM SVANidhi Official Portal',
+    officialUrl: 'https://pmsvanidhi.mohua.gov.in/',
+  },
+  {
+    id: 'pm-jandhan-yojana',
+    isSample: false,
+    name: 'Pradhan Mantri Jan-Dhan Yojana (PMJDY)',
+    category: 'Financial Services',
+    filterTags: ['Financial Assistance'],
+    educationLevels: ['general', 'pre-matric', 'post-matric', 'diploma', 'undergraduate', 'postgraduate', 'doctoral'],
+    states: ['All India / Central Schemes'],
+    benefitHighlight: 'Basic bank account with no minimum balance',
+    eligibleApplicants: 'People who do not already have a bank account',
+    shortDescription: 'Helps people open a basic bank account and access financial services.',
+    eligibilitySummary:
+      'People without another bank account can open a basic account at a bank or Bank Mitra.',
+    keyRequirements: [
+      'You must not already have a bank account.',
+      'Ask a bank branch or Bank Mitra about the documents accepted to open an account.',
+    ],
+    requiredDocuments: [],
+    benefitsAndLimitations: [
+      'No minimum balance is required.',
+      'Account holders can get a RuPay debit card and may qualify for an overdraft of up to ₹10,000.',
+      'Insurance cover depends on the card and account rules. Check the official website for details.',
+    ],
+    applicationSteps: [
+      'Visit a bank branch or Bank Mitra.',
+      'Ask to open a PMJDY basic savings account and check the current terms.',
+    ],
+    lastDate: 'Open an account through a bank',
+    verifiedDeadlineIso: null,
+    lastVerifiedAt: 'Dec 2026',
+    officialPortalName: 'PMJDY Official Portal',
+    officialUrl: 'https://pmjdy.gov.in/',
+  },
+  {
+    id: 'pm-ujjwala-yojana',
+    isSample: false,
+    name: 'Pradhan Mantri Ujjwala Yojana (PMUY)',
+    category: 'Women & Children',
+    filterTags: ['Women & Child Welfare', 'Financial Assistance'],
+    educationLevels: ['general', 'pre-matric', 'post-matric', 'diploma', 'undergraduate', 'postgraduate', 'doctoral'],
+    states: ['All India / Central Schemes'],
+    benefitHighlight: 'Deposit-free LPG connection and first refill',
+    eligibleApplicants: 'Women aged 18 or older in poor households without an LPG connection',
+    shortDescription: 'Helps eligible women get an LPG connection for their household.',
+    eligibilitySummary:
+      'The applicant must be a woman aged 18 or older, from a poor household with no other LPG connection.',
+    keyRequirements: [
+      'The applicant must be at least 18 years old.',
+      'No one in the household can already have an LPG connection.',
+      'The applicant must meet the scheme’s poor-household rules.',
+    ],
+    requiredDocuments: [
+      'Aadhaar and KYC form',
+      'Ration card or another accepted family record',
+      'Bank account details',
+    ],
+    benefitsAndLimitations: [
+      'Government support covers the connection equipment and setup.',
+      'The first refill and stove are provided free for eligible connections.',
+      'Check the official website for current support amounts and application rules.',
+    ],
+    applicationSteps: [
+      'Apply through an LPG company’s official website or visit its distributor.',
+      'Submit your identity, household, and bank details.',
+    ],
+    lastDate: 'Check the official website',
+    verifiedDeadlineIso: null,
+    lastVerifiedAt: 'Dec 2026',
+    officialPortalName: 'PMUY Official Portal',
+    officialUrl: 'https://www.pmuy.gov.in/',
+  },
 ]
 
-export const VERIFIED_FEATURED_SCHEMES = VERIFIED_SCHEMES.slice(0, 4)
+export const VERIFIED_SCHEMES = [
+  ...VERIFIED_CENTRAL_SCHEMES,
+  ...VERIFIED_NSP_SCHOLARSHIPS,
+]
+
+export const VERIFIED_FEATURED_SCHEMES = [
+  ...VERIFIED_CENTRAL_SCHEMES.slice(0, 4),
+  ...VERIFIED_NSP_SCHOLARSHIPS.slice(0, 4),
+]

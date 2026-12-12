@@ -113,14 +113,20 @@ export function SchemeDetailModal({
           <h3 className="text-xs font-semibold uppercase tracking-wider text-teal-200">
             Who can apply
           </h3>
-          <ul className="mt-2.5 space-y-2 text-sm text-slate-100">
-            {scheme.keyRequirements.map((req, idx) => (
-              <li key={idx} className="flex items-start gap-2">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-400" aria-hidden="true" />
-                <span>{req}</span>
-              </li>
-            ))}
-          </ul>
+          {scheme.keyRequirements?.length > 0 ? (
+            <ul className="mt-2.5 space-y-2 text-sm text-slate-100">
+              {scheme.keyRequirements.map((req, idx) => (
+                <li key={idx} className="flex items-start gap-2">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-400" aria-hidden="true" />
+                  <span>{req}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2.5 text-sm text-slate-100">
+              Check {scheme.officialPortalName} for the full eligibility rules.
+            </p>
+          )}
         </div>
 
         {/* Required Documents */}

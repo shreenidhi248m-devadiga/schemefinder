@@ -49,23 +49,24 @@ export function SchemeCard({ scheme, onViewDetails }) {
           </span>
         </div>
 
-        {/* Key Eligibility Requirements */}
-        <div className="mt-4">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Who can apply
-          </p>
-          <ul className="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
-            {scheme.keyRequirements.map((req, index) => (
-              <li key={index} className="flex items-start gap-2">
-                <span
-                  className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600 dark:bg-teal-400"
-                  aria-hidden="true"
-                />
-                <span>{req}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        {scheme.keyRequirements?.length > 0 && (
+          <div className="mt-4">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Who can apply
+            </p>
+            <ul className="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+              {scheme.keyRequirements.map((req, index) => (
+                <li key={index} className="flex items-start gap-2">
+                  <span
+                    className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600 dark:bg-teal-400"
+                    aria-hidden="true"
+                  />
+                  <span>{req}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
 
       {/* Deadline & Actions */}
