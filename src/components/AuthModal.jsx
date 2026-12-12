@@ -1,30 +1,13 @@
 import { useEffect, useState } from 'react'
 import { AlertCircle, Info, Loader2, Lock, Mail, ShieldCheck, Sparkles, User, X } from 'lucide-react'
-import { isBackendConfigured } from '../services/schemeService'
+import { authenticateUser } from '../services/schemeService'
 import { useAuth } from '../context/AuthContext'
 import { SignupProfileFields } from './SignupProfileFields'
 
 export function AuthModal({ open, onClose, onAuthSuccess }) {
   const [mode, setMode] = useState('signup')
   const isSignup = mode === 'signup'
-  const { setAuthenticatedUser, enterPreviewMode } = useAuth()
-
-  const handleAutofillPreview = () => {
-    setValues({
-      fullName: 'Demo Preview',
-      email: 'preview@schemefinder.local',
-      password: 'PreviewOnly123!',
-      state: 'Maharashtra',
-      educationLevel: 'undergraduate',
-    })
-    setErrors({})
-    setStatusMessage(null)
-    enterPreviewMode({
-      name: 'Demo Preview',
-      email: 'preview@schemefinder.local',
-    })
-    onAuthSuccess?.()
-  }
+  const { setAuthenticatedUser } = useAuth()
 
   const [values, setValues] = useState({
     fullName: '',
@@ -36,6 +19,34 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [statusMessage, setStatusMessage] = useState(null)
+
+  const submitCredentials = async ({ submitMode, payload }) => {
+    setSubmitting(true)
+    setStatusMessage(null)
+
+    try {
+      const userData = await authenticateUser({ mode: submitMode, payload })
+      setAuthenticatedUser(userData?.user || { email: payload.email })
+      onAuthSuccess?.()
+    } catch (err) {
+      setStatusMessage({
+        type: 'error',
+        text: err.message || 'Unable to complete authentication. Please try again.',
+      })
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleAutofillDemoLogin = async () => {
+    const demoCreds = {
+      email: 'demo@schemefinder.local',
+      password: 'DemoUser@123',
+    }
+    setValues((prev) => ({ ...prev, ...demoCreds }))
+    setErrors({})
+    await submitCredentials({ submitMode: 'login', payload: demoCreds })
+  }
 
   useEffect(() => {
     if (!open) return
@@ -84,54 +95,17 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
     e.preventDefault()
     if (!validate()) return
 
-    if (!isBackendConfigured()) {
-      setStatusMessage({
-        type: 'info',
-        text: 'Authentication backend is not connected yet. Configure VITE_API_BASE_URL to enable real sign-in and account creation.',
-      })
-      return
-    }
+    const payload = isSignup
+      ? {
+          fullName: values.fullName.trim(),
+          email: values.email.trim(),
+          password: values.password,
+          ...(values.state ? { state: values.state } : {}),
+          ...(values.educationLevel ? { educationLevel: values.educationLevel } : {}),
+        }
+      : { email: values.email.trim(), password: values.password }
 
-    setSubmitting(true)
-    setStatusMessage(null)
-
-    try {
-      const apiBase = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/$/, '')
-      const endpoint = isSignup ? '/api/auth/signup' : '/api/auth/login'
-      const response = await fetch(`${apiBase}${endpoint}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(
-          isSignup
-            ? {
-                fullName: values.fullName.trim(),
-                email: values.email.trim(),
-                password: values.password,
-                ...(values.state ? { state: values.state } : {}),
-                ...(values.educationLevel ? { educationLevel: values.educationLevel } : {}),
-              }
-            : { email: values.email.trim(), password: values.password }
-        ),
-      })
-
-      if (!response.ok) {
-        const errData = await response.json().catch(() => ({}))
-        throw new Error(
-          errData.message || `Authentication request failed (HTTP ${response.status}).`
-        )
-      }
-
-      const userData = await response.json().catch(() => ({}))
-      setAuthenticatedUser(userData?.user || { email: values.email.trim() })
-      onAuthSuccess?.()
-    } catch (err) {
-      setStatusMessage({
-        type: 'error',
-        text: err.message || 'Unable to complete authentication. Please try again.',
-      })
-    } finally {
-      setSubmitting(false)
-    }
+    await submitCredentials({ submitMode: isSignup ? 'signup' : 'login', payload })
   }
 
   const inputBase =
@@ -388,19 +362,19 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
               </button>
             </form>
 
-            <div className="mt-4 rounded-xl border border-teal-200/80 bg-teal-50/60 p-3 text-center dark:border-teal-500/30 dark:bg-teal-500/10">
-              <button
-                type="button"
-                onClick={handleAutofillPreview}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-teal-800 shadow-2xs ring-1 ring-teal-200 transition-colors hover:bg-teal-50 dark:bg-navy-900 dark:text-teal-300 dark:ring-teal-500/40 dark:hover:bg-navy-800"
-              >
-                <Sparkles className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-                <span>Autofill &amp; Preview Dashboard (Local Demo)</span>
-              </button>
-              <p className="mt-1 text-[10px] text-slate-600 dark:text-slate-400">
-                UI preview only — backend auth required for production sessions.
-              </p>
-            </div>
+            {!isSignup && (
+              <div className="mt-4 rounded-xl border border-teal-200/80 bg-teal-50/60 p-3 text-center dark:border-teal-500/30 dark:bg-teal-500/10">
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={handleAutofillDemoLogin}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-teal-800 shadow-2xs ring-1 ring-teal-200 transition-colors hover:bg-teal-50 disabled:opacity-60 dark:bg-navy-900 dark:text-teal-300 dark:ring-teal-500/40 dark:hover:bg-navy-800"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                  <span>Autofill Demo Login</span>
+                </button>
+              </div>
+            )}
 
             <p className="mt-3 flex items-center justify-center gap-1.5 text-[10px] font-medium text-slate-500 dark:text-slate-400">
               <ShieldCheck className="h-3.5 w-3.5 text-teal-700 dark:text-teal-400" aria-hidden="true" />

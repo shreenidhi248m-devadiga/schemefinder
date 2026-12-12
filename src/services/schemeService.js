@@ -7,6 +7,35 @@ export function getApiBaseUrl() {
 }
 
 /**
+ * Authenticates or registers a user against the backend API (/api/auth/login or /api/auth/signup).
+ */
+export async function authenticateUser({ mode, payload }) {
+  const endpoint = mode === 'signup' ? '/api/auth/signup' : '/api/auth/login'
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify(payload),
+  })
+
+  const contentType = response.headers.get('content-type') || ''
+  if (!contentType.includes('application/json')) {
+    throw new Error(
+      'Authentication server is unavailable in this environment. Configure VITE_API_BASE_URL to connect.'
+    )
+  }
+
+  const data = await response.json()
+  if (!response.ok) {
+    throw new Error(data?.message || `Authentication request failed (HTTP ${response.status}).`)
+  }
+  return data
+}
+
+/**
  * Fetches featured schemes from the backend API when configured.
  * Uses verified static central scheme records when no backend URL is set.
  */

@@ -12,7 +12,7 @@ import {
   Sparkles,
   User,
 } from 'lucide-react'
-import { isBackendConfigured } from '../services/schemeService'
+import { authenticateUser } from '../services/schemeService'
 import { useAuth } from '../context/AuthContext'
 import { EDUCATION_LEVELS, SCHEME_CATEGORIES } from '../data/options'
 import { SignupProfileFields } from '../components/SignupProfileFields'
@@ -22,27 +22,12 @@ export function AuthPage({ mode = 'login' }) {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const redirectTarget = searchParams.get('redirect')
-  const { pendingSearch, setAuthenticatedUser, enterPreviewMode } = useAuth()
-
-  const handleAutofillPreview = () => {
-    setValues({
-      fullName: 'Demo Preview',
-      email: 'preview@schemefinder.local',
-      password: 'PreviewOnly123!',
-      state: 'Maharashtra',
-      educationLevel: 'undergraduate',
-    })
-    setErrors({})
-    setStatusMessage(null)
-    enterPreviewMode({
-      name: 'Demo Preview',
-      email: 'preview@schemefinder.local',
-    })
-    navigate(redirectTarget === 'eligibility' ? '/dashboard/find-schemes' : '/dashboard')
-  }
+  const { pendingSearch, setAuthenticatedUser } = useAuth()
 
   useEffect(() => {
     window.scrollTo({ top: 0 })
+    setErrors({})
+    setStatusMessage(null)
   }, [mode])
 
   const [values, setValues] = useState({
@@ -55,6 +40,34 @@ export function AuthPage({ mode = 'login' }) {
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [statusMessage, setStatusMessage] = useState(null)
+
+  const submitCredentials = async ({ submitMode, payload }) => {
+    setSubmitting(true)
+    setStatusMessage(null)
+
+    try {
+      const userData = await authenticateUser({ mode: submitMode, payload })
+      setAuthenticatedUser(userData?.user || { email: payload.email })
+      navigate(redirectTarget === 'eligibility' ? '/dashboard/find-schemes' : '/dashboard')
+    } catch (err) {
+      setStatusMessage({
+        type: 'error',
+        text: err.message || 'Unable to complete authentication. Please try again.',
+      })
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleAutofillDemoLogin = async () => {
+    const demoCreds = {
+      email: 'demo@schemefinder.local',
+      password: 'DemoUser@123',
+    }
+    setValues((prev) => ({ ...prev, ...demoCreds }))
+    setErrors({})
+    await submitCredentials({ submitMode: 'login', payload: demoCreds })
+  }
 
   const handleChange = (field, value) => {
     setValues((prev) => ({ ...prev, [field]: value }))
@@ -86,57 +99,17 @@ export function AuthPage({ mode = 'login' }) {
     e.preventDefault()
     if (!validate()) return
 
-    if (!isBackendConfigured()) {
-      setStatusMessage({
-        type: 'info',
-        text: 'Authentication backend is not connected in this starter environment yet. Connect your authentication endpoint (VITE_API_BASE_URL) to enable account sign-in and sign-up.',
-      })
-      return
-    }
+    const payload = isSignup
+      ? {
+          fullName: values.fullName.trim(),
+          email: values.email.trim(),
+          password: values.password,
+          ...(values.state ? { state: values.state } : {}),
+          ...(values.educationLevel ? { educationLevel: values.educationLevel } : {}),
+        }
+      : { email: values.email.trim(), password: values.password }
 
-    setSubmitting(true)
-    setStatusMessage(null)
-
-    try {
-      const apiBase = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/$/, '')
-      const endpoint = isSignup ? '/api/auth/signup' : '/api/auth/login'
-      const response = await fetch(`${apiBase}${endpoint}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(
-          isSignup
-            ? {
-                fullName: values.fullName.trim(),
-                email: values.email.trim(),
-                password: values.password,
-                ...(values.state ? { state: values.state } : {}),
-                ...(values.educationLevel ? { educationLevel: values.educationLevel } : {}),
-              }
-            : { email: values.email.trim(), password: values.password }
-        ),
-      })
-
-      if (!response.ok) {
-        const errData = await response.json().catch(() => ({}))
-        throw new Error(errData.message || `Authentication request failed (HTTP ${response.status}).`)
-      }
-
-      const userData = await response.json().catch(() => ({}))
-      setAuthenticatedUser(userData?.user || { email: values.email.trim() })
-
-      if (redirectTarget === 'eligibility') {
-        navigate('/dashboard/find-schemes')
-      } else {
-        navigate('/dashboard')
-      }
-    } catch (err) {
-      setStatusMessage({
-        type: 'error',
-        text: err.message || 'Unable to complete authentication. Please try again.',
-      })
-    } finally {
-      setSubmitting(false)
-    }
+    await submitCredentials({ submitMode: isSignup ? 'signup' : 'login', payload })
   }
 
   const inputBase =
@@ -361,20 +334,19 @@ export function AuthPage({ mode = 'login' }) {
             </button>
           </form>
 
-          {/* Local Preview / Autofill Project Option */}
-          <div className="mt-4 rounded-xl border border-teal-200/80 bg-teal-50/60 p-3.5 text-center dark:border-teal-500/30 dark:bg-teal-500/10">
-            <button
-              type="button"
-              onClick={handleAutofillPreview}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-teal-800 shadow-2xs ring-1 ring-teal-200 transition-colors hover:bg-teal-50 dark:bg-navy-900 dark:text-teal-300 dark:ring-teal-500/40 dark:hover:bg-navy-800"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-              <span>Autofill &amp; Preview Dashboard (Local Demo Mode)</span>
-            </button>
-            <p className="mt-1.5 text-[11px] text-slate-600 dark:text-slate-400">
-              For UI inspection without a backend — does not create a real authenticated session.
-            </p>
-          </div>
+          {!isSignup && (
+            <div className="mt-4 rounded-xl border border-teal-200/80 bg-teal-50/60 p-3.5 text-center dark:border-teal-500/30 dark:bg-teal-500/10">
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={handleAutofillDemoLogin}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-teal-800 shadow-2xs ring-1 ring-teal-200 transition-colors hover:bg-teal-50 disabled:opacity-60 dark:bg-navy-900 dark:text-teal-300 dark:ring-teal-500/40 dark:hover:bg-navy-800"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                <span>Autofill Demo Login</span>
+              </button>
+            </div>
+          )}
 
           <div className="mt-3 flex flex-col items-center justify-center gap-3 border-t border-navy-100/80 pt-3 text-sm sm:flex-row dark:border-slate-700">
             {isSignup ? (
