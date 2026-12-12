@@ -1,4 +1,12 @@
-import { Calendar, CheckCircle2, ExternalLink, Eye, Sparkles, Users } from 'lucide-react'
+import {
+  Building2,
+  Calendar,
+  CheckCircle2,
+  ExternalLink,
+  Eye,
+  Sparkles,
+  Users,
+} from 'lucide-react'
 
 export function SchemeCard({ scheme, onViewDetails }) {
   const hasVerifiedLastDate = Boolean(scheme.lastDate)
@@ -17,6 +25,12 @@ export function SchemeCard({ scheme, onViewDetails }) {
           <span className="inline-flex items-center rounded-full bg-navy-50 px-3 py-1 text-xs font-semibold text-navy-800 ring-1 ring-navy-100 dark:bg-navy-800 dark:text-teal-300 dark:ring-navy-700">
             {scheme.category}
           </span>
+          {scheme.providerType && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+              <Building2 className="h-3 w-3" aria-hidden="true" />
+              {scheme.providerType}
+            </span>
+          )}
           {scheme.lastVerifiedAt && (
             <span className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-300">
               <CheckCircle2 className="h-3 w-3" aria-hidden="true" />

@@ -37,6 +37,8 @@ import { FeedbackForm } from '../components/dashboard/FeedbackForm'
 import { LoadingSkeleton } from '../components/dashboard/LoadingSkeleton'
 import { EmptyState } from '../components/dashboard/EmptyState'
 import { SchemeDetailModal } from '../components/SchemeDetailModal'
+import { OverviewSchemeFinder } from '../components/dashboard/OverviewSchemeFinder'
+import { SCHEME_CATEGORIES } from '../data/options'
 
 const CATEGORY_FILTERS = [
   'All',
@@ -57,6 +59,27 @@ const VALID_TABS = new Set([
   'feedback',
   'settings',
 ])
+
+const SCHEME_TYPE_KEYWORDS = {
+  scholarships: ['scholarship'],
+  skills: ['skills & jobs'],
+  welfare: ['financial assistance', 'women & child welfare', 'women & children'],
+  agriculture: ['agriculture'],
+  healthcare: ['healthcare'],
+  entrepreneurship: ['small business'],
+}
+
+function matchesSchemeType(scheme, type) {
+  if (!type) return true
+  const keywords = SCHEME_TYPE_KEYWORDS[type]
+  if (!keywords) return false
+  const searchableFields = [scheme.category, ...(scheme.filterTags || [])]
+    .filter(Boolean)
+    .map((value) => value.toLowerCase())
+  return keywords.some((keyword) =>
+    searchableFields.some((value) => value.includes(keyword))
+  )
+}
 
 export function DashboardPage() {
   const { tab } = useParams()
@@ -85,6 +108,7 @@ export function DashboardPage() {
 
   const [searchQuery, setSearchQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('All')
+  const [appliedSearchCriteria, setAppliedSearchCriteria] = useState(null)
   const [selectedScheme, setSelectedScheme] = useState(null)
   const [actionMessage, setActionMessage] = useState('')
 
@@ -122,6 +146,15 @@ export function DashboardPage() {
     fetchWorkspace(controller.signal)
     return () => controller.abort()
   }, [isAuthenticated, fetchWorkspace])
+
+  useEffect(() => {
+    if (appliedSearchCriteria) {
+      document.getElementById('recommended-heading')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      })
+    }
+  }, [appliedSearchCriteria])
 
   if (authLoading) {
     return (
@@ -164,7 +197,14 @@ export function DashboardPage() {
   const handleSaveProfile = async (nextProfile) => {
     const res = await saveProfile(nextProfile)
     setProfile(res.profile)
+    setAppliedSearchCriteria(null)
     return res
+  }
+
+  const handleOverviewSearch = (criteria) => {
+    setAppliedSearchCriteria(criteria)
+    setCategoryFilter('All')
+    setSearchQuery('')
   }
 
   const handleUpsertTracked = async (entry) => {
@@ -200,28 +240,29 @@ export function DashboardPage() {
   }
 
   const completionPercent = computeProfileCompletion(profile)
+  const matchProfile = appliedSearchCriteria || profile
+  const hasEligibilityProfile = Boolean(matchProfile.state && matchProfile.educationLevel)
 
-  // Match calculation derived strictly from profile + verified schemes
+  // Show recommendations only when both required profile fields are available.
   const eligibleMatches = useMemo(() => {
-    if (!profile.state && !profile.educationLevel) return []
+    if (!matchProfile.state || !matchProfile.educationLevel) return []
     return schemes.filter((scheme) => {
       const matchesEdu =
-        !profile.educationLevel ||
-        !Array.isArray(scheme.educationLevels) ||
-        scheme.educationLevels.includes(profile.educationLevel)
+        Array.isArray(scheme.educationLevels) &&
+        scheme.educationLevels.includes(matchProfile.educationLevel)
       const matchesState =
-        !profile.state ||
-        profile.state === 'All India / Central Schemes' ||
-        !Array.isArray(scheme.states) ||
-        scheme.states.includes('All India / Central Schemes') ||
-        scheme.states.includes(profile.state)
-      return matchesEdu && matchesState
+        Array.isArray(scheme.states) &&
+        (scheme.states.includes('All India / Central Schemes') ||
+          (matchProfile.state !== 'All India / Central Schemes' &&
+            scheme.states.includes(matchProfile.state)))
+      return matchesEdu && matchesState && matchesSchemeType(scheme, matchProfile.category)
     })
-  }, [schemes, profile])
+  }, [schemes, matchProfile])
 
   const filteredSchemes = useMemo(() => {
     const query = searchQuery.trim().toLowerCase()
-    return schemes.filter((scheme) => {
+    const sourceSchemes = activeTab === 'saved' ? schemes : eligibleMatches
+    return sourceSchemes.filter((scheme) => {
       if (activeTab === 'scholarships') {
         const isScholarship =
           scheme.category.toLowerCase().includes('scholarship') ||
@@ -251,7 +292,7 @@ export function DashboardPage() {
         scheme.eligibilitySummary?.toLowerCase().includes(query)
       )
     })
-  }, [schemes, activeTab, savedIds, categoryFilter, searchQuery])
+  }, [schemes, eligibleMatches, activeTab, savedIds, categoryFilter, searchQuery])
 
   const inProgressCount = trackedApps.filter(
     (app) => app.status !== 'Approved' && app.status !== 'Rejected'
@@ -263,14 +304,22 @@ export function DashboardPage() {
 
   const renderSchemeGrid = (list, emptyTitle, emptyDesc) => {
     if (list.length === 0) {
+      const needsProfile = activeTab !== 'saved' && (!matchProfile.state || !matchProfile.educationLevel)
+      const canResetFilters = categoryFilter !== 'All' || searchQuery
       return (
         <EmptyState
           icon={Compass}
-          title={emptyTitle}
-          description={emptyDesc}
-          actionLabel={categoryFilter !== 'All' || searchQuery ? 'Reset Filters' : 'Update Profile'}
+          title={needsProfile ? 'Complete your profile to see matches' : emptyTitle}
+          description={
+            needsProfile
+              ? 'Add your state and education level to see related schemes and scholarships.'
+              : emptyDesc
+          }
+          actionLabel={needsProfile ? 'Update Profile' : canResetFilters ? 'Reset Filters' : 'Update Profile'}
           onAction={() => {
-            if (categoryFilter !== 'All' || searchQuery) {
+            if (needsProfile) {
+              handleSelectTab('profile')
+            } else if (canResetFilters) {
               setCategoryFilter('All')
               setSearchQuery('')
             } else {
@@ -354,20 +403,25 @@ export function DashboardPage() {
                 completionPercent={completionPercent}
               />
 
+              <OverviewSchemeFinder
+                initialState={appliedSearchCriteria?.state || profile.state}
+                initialEducationLevel={appliedSearchCriteria?.educationLevel || profile.educationLevel}
+                initialCategory={appliedSearchCriteria?.category || ''}
+                onSearch={handleOverviewSearch}
+              />
+
               {/* 4 Summary Cards */}
               <section aria-label="Dashboard summary">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                   <StatCard
                     label="Matching Schemes"
                     value={
-                      profile.state || profile.educationLevel
-                        ? eligibleMatches.length
-                        : 'Not available yet'
+                      hasEligibilityProfile ? eligibleMatches.length : 'Not available yet'
                     }
                     hint={
-                      profile.state || profile.educationLevel
-                        ? 'Based on your profile'
-                        : 'Add your details to find matches'
+                      hasEligibilityProfile
+                        ? 'Based on your state and education'
+                        : 'Add your state and education to find matches'
                     }
                     icon={CheckCircle2}
                     accent="teal"
@@ -422,7 +476,9 @@ export function DashboardPage() {
                           Recommended for You
                         </h2>
                         <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                          Schemes with official links and clear details.
+                          {appliedSearchCriteria
+                            ? `Matches for ${SCHEME_CATEGORIES.find((item) => item.value === appliedSearchCriteria.category)?.label || 'your selected type'}, based on your state and education.`
+                            : 'Matches based on your state and education level.'}
                         </p>
                       </div>
                     </div>
@@ -493,7 +549,7 @@ export function DashboardPage() {
                     Find Schemes
                   </h2>
                   <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                    Browse schemes by type or search by name.
+                    Search schemes that match your state and education level.
                   </p>
                 </div>
                 <button
@@ -545,7 +601,7 @@ export function DashboardPage() {
                   Scholarships
                 </h2>
                 <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                  Scholarships with links to official websites.
+                  Scholarships that match your state and education level.
                 </p>
               </div>
 
