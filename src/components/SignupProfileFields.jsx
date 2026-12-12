@@ -178,7 +178,7 @@ export function SignupProfileFields({ idPrefix, values, errors, onChange }) {
     <section className="grid gap-2 rounded-xl border border-teal-200/80 bg-gradient-to-br from-[#EDF5FD] via-[#F8FBFF] to-[#E6FAF5] p-3 shadow-sm ring-1 ring-navy-900/5 dark:border-teal-500/30 dark:from-navy-950 dark:via-[#0D2342] dark:to-[#0B2E3C] dark:ring-white/10 sm:col-span-2 sm:grid-cols-2">
       <div className="sm:col-span-2 sm:flex sm:items-baseline sm:justify-between sm:gap-4">
         <h3 className="text-sm font-bold text-navy-900 dark:text-slate-100">
-          Personalize your scheme matches
+          Help us find schemes for you
         </h3>
       </div>
 
@@ -186,7 +186,7 @@ export function SignupProfileFields({ idPrefix, values, errors, onChange }) {
         className="min-w-0"
         id={`${idPrefix}-state`}
         name="state"
-        label="State / Union Territory"
+        label="State"
         icon={MapPin}
         value={values.state}
         onChange={onChange}

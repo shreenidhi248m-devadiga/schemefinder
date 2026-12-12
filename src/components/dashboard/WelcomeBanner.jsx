@@ -16,7 +16,7 @@ export function WelcomeBanner({ onFindSchemes, onUpdateProfile, completionPercen
         <div className="lg:col-span-8">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-500/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-teal-300 ring-1 ring-teal-400/30">
             <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Personalized Opportunity Workspace</span>
+            <span>Your Dashboard</span>
           </span>
 
           <h2
@@ -45,7 +45,7 @@ export function WelcomeBanner({ onFindSchemes, onUpdateProfile, completionPercen
               className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/15"
             >
               <SlidersHorizontal className="h-4 w-4 text-teal-300" aria-hidden="true" />
-              <span>Update Eligibility Profile</span>
+              <span>              Update My Profile</span>
             </button>
           </div>
         </div>
@@ -66,11 +66,11 @@ export function WelcomeBanner({ onFindSchemes, onUpdateProfile, completionPercen
             <div className="mt-4 space-y-2 text-[11px] text-slate-300">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-3.5 w-3.5 text-teal-400" />
-                <span>Verified official portal attribution</span>
+                <span>Official website links</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-3.5 w-3.5 text-teal-400" />
-                <span>Self-managed application tracking</span>
+                <span>Track your applications</span>
               </div>
             </div>
           </div>

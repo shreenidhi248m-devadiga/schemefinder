@@ -42,7 +42,7 @@ async function apiRequest(path, options = {}) {
 
   const contentType = response.headers.get('content-type') || ''
   if (!contentType.includes('application/json')) {
-    throw new Error('Backend API server is unavailable. Configure VITE_API_BASE_URL to connect.')
+    throw new Error('The service is not available right now. Please try again later.')
   }
 
   const payload = await response.json()
@@ -122,6 +122,6 @@ export async function submitUserFeedback({ category, message, rating }) {
   })
   return {
     submitted: true,
-    message: payload.message || 'Thank you — your feedback has been received.',
+    message: payload.message || 'Thanks. Your feedback has been sent.',
   }
 }

@@ -21,7 +21,7 @@ export function FeedbackForm() {
     setCategory('Feature Request')
     setRating(5)
     setMessage(
-      'Adding state-level scholarship cycle reminders would make planning applications even easier.'
+      'Please add reminders for state scholarships.'
     )
     setError('')
     setResult(null)
@@ -78,10 +78,10 @@ export function FeedbackForm() {
               id="feedback-heading"
               className="font-display text-lg font-bold text-navy-900 dark:text-white"
             >
-              Feedback &amp; Support
+              Help &amp; Feedback
             </h2>
             <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
-              Report an outdated scheme link, request improvements, or share product feedback.
+              Report a broken link, ask for a feature, or share feedback.
             </p>
           </div>
         </div>
@@ -92,7 +92,7 @@ export function FeedbackForm() {
           className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-300"
         >
           <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Autofill Sample</span>
+          <span>Fill Sample</span>
         </button>
       </div>
 
@@ -102,7 +102,7 @@ export function FeedbackForm() {
             htmlFor="feedback-category"
             className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200"
           >
-            Feedback Category
+            Topic
           </label>
           <select
             id="feedback-category"
@@ -120,7 +120,7 @@ export function FeedbackForm() {
 
         <div>
           <span className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-            Optional Experience Rating
+            Rating (optional)
           </span>
           <div className="mt-2 flex items-center gap-1.5" role="group" aria-label="Rating out of 5">
             {[1, 2, 3, 4, 5].map((value) => {
@@ -160,7 +160,7 @@ export function FeedbackForm() {
               setMessage(e.target.value)
               if (error) setError('')
             }}
-            placeholder="Share details, scheme names, or issues you encountered..."
+            placeholder="Tell us what happened or what we can improve..."
             aria-invalid={Boolean(error)}
             className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-sm text-navy-900 focus:border-teal-600 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-navy-950 dark:text-slate-100"
           />

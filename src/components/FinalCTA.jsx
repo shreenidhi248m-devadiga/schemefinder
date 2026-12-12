@@ -26,7 +26,7 @@ export function FinalCTA() {
               Your Next Opportunity Starts Here.
             </h2>
             <p className="mt-4 text-base text-slate-300 sm:text-lg">
-              Create your free account and discover opportunities that may be right for you.
+              Create a free account to find schemes and scholarships.
             </p>
             <div className="mt-8 flex justify-center">
               <Link

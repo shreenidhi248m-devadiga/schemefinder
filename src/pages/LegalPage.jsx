@@ -5,65 +5,65 @@ import { ArrowLeft, Info } from 'lucide-react'
 const PAGE_CONTENT = {
   privacy: {
     title: 'Privacy Policy',
-    subtitle: 'How SchemeFinder AI handles eligibility inputs and account data.',
+    subtitle: 'How we use your account and profile details.',
     sections: [
       {
-        heading: 'Information You Provide',
-        body: 'SchemeFinder AI collects only the eligibility criteria you choose to enter (such as state, education level, and scheme category) to filter relevant opportunities.',
+        heading: 'Details You Share',
+        body: 'We use details you enter, such as your state, education level, and scheme type, to show relevant options.',
       },
       {
         heading: 'No Sale of Personal Information',
-        body: 'We do not sell personal details to third-party marketers or unauthorized intermediaries.',
+        body: 'We do not sell your personal details to advertisers or unapproved third parties.',
       },
       {
         heading: 'External Government Portals',
-        body: 'When you click an official application link, you leave SchemeFinder AI and are governed by the privacy policy of the destination government portal.',
+        body: 'When you open an official link, that website’s privacy rules apply.',
       },
     ],
   },
   terms: {
     title: 'Terms of Use',
-    subtitle: 'Conditions for using the SchemeFinder AI discovery platform.',
+    subtitle: 'Rules for using SchemeFinder AI.',
     sections: [
       {
-        heading: 'Informational Discovery Tool',
-        body: 'SchemeFinder AI organizes publicly available scheme summaries to help students and citizens identify potential opportunities. We do not submit applications on your behalf.',
+        heading: 'Using This Site',
+        body: 'We share public scheme information to help you find options. We do not apply for you.',
       },
       {
         heading: 'User Responsibility',
-        body: 'Applicants are responsible for reviewing complete eligibility guidelines, required documents, and current deadlines on official portals before applying.',
+        body: 'Check the full rules, documents, and dates on the official website before you apply.',
       },
     ],
   },
   disclaimer: {
     title: 'Platform Disclaimer',
-    subtitle: 'Important transparency notice regarding affiliation and approvals.',
+    subtitle: 'Who runs this site and what its information means.',
     sections: [
       {
-        heading: 'No Government Affiliation',
-        body: 'SchemeFinder AI is an independent technology platform. We are not affiliated with, endorsed by, or acting on behalf of any central or state government department unless explicitly stated.',
+        heading: 'Not a Government Website',
+        body: 'SchemeFinder AI is independent. It is not run or approved by a central or state government office unless we say so.',
       },
       {
         heading: 'No Guarantee of Approval',
-        body: 'Discovering a scheme through SchemeFinder AI does not guarantee eligibility confirmation, selection, or benefit disbursement. Final decisions rest solely with the administering authority.',
+        body: 'Finding a scheme here does not guarantee that you qualify or will receive support. The office running the scheme makes the final decision.',
       },
       {
         heading: 'Verification Dates & Official Links',
-        body: 'Where verified records are available, SchemeFinder AI displays the official source link and the date information was last verified.',
+        body: 'When available, we show the official link and the date we last checked the details.',
       },
     ],
   },
   contact: {
     title: 'Contact & Feedback',
-    subtitle: 'Report an outdated link, suggest a scheme source, or share product feedback.',
+    subtitle: 'Report a broken link, suggest a scheme, or share feedback.',
     sections: [
       {
-        heading: 'How to Reach Us',
-        body: 'Once your backend support/feedback endpoint is connected via VITE_API_BASE_URL, submitted inquiries and scheme correction requests can be routed directly to your team.',
+        heading: 'Contact Us',
+        body: 'Our contact form is not active yet. We have not connected it to a support team.',
       },
       {
         heading: 'Reporting Incorrect Scheme Details',
-        body: 'If you notice a changed deadline or broken official portal URL, please reference the scheme name and official government circular link so maintainers can verify and update the listing.',
+        body: 'If a date or link is wrong, share the scheme name and its official website so we can check it.',
       },
     ],
   },
@@ -110,8 +110,7 @@ export function LegalPage({ pageKey = 'disclaimer' }) {
             <div className="mt-8 flex items-start gap-3 rounded-xl border border-navy-100 bg-navy-50/70 p-4 text-xs text-slate-700 dark:border-slate-700 dark:bg-navy-950/80 dark:text-slate-300">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
               <p>
-                Contact form submission is intentionally disabled until a live backend API or email
-                service is connected, ensuring no messages appear sent when unrouted.
+                The contact form is not active yet, so your message will not be sent.
               </p>
             </div>
           )}

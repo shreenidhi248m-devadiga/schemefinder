@@ -52,7 +52,7 @@ export function AuthPage({ mode = 'login' }) {
     } catch (err) {
       setStatusMessage({
         type: 'error',
-        text: err.message || 'Unable to complete authentication. Please try again.',
+        text: err.message || 'We could not sign you in. Please try again.',
       })
     } finally {
       setSubmitting(false)
@@ -83,13 +83,13 @@ export function AuthPage({ mode = 'login' }) {
   const validate = () => {
     const next = {}
     if (isSignup && !values.fullName.trim()) {
-      next.fullName = 'Please enter your full name.'
+      next.fullName = 'Enter your full name.'
     }
     if (!values.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
-      next.email = 'Please enter a valid email address.'
+      next.email = 'Enter a valid email address.'
     }
     if (!values.password || values.password.length < 8) {
-      next.password = 'Password must be at least 8 characters long.'
+      next.password = 'Use at least 8 characters for your password.'
     }
     setErrors(next)
     return Object.keys(next).length === 0
@@ -137,8 +137,8 @@ export function AuthPage({ mode = 'login' }) {
               <div className="space-y-1">
                 <p className="font-semibold">
                   {isSignup
-                    ? 'Create an account to view your eligible schemes.'
-                    : 'Please login or create an account first to find your eligible schemes.'}
+                    ? 'Create an account to find schemes for you.'
+                    : 'Sign in or create an account to find schemes for you.'}
                 </p>
                 {pendingSearch && (
                   <p className="text-[11px] text-teal-800/90 dark:text-teal-300/90">
@@ -166,15 +166,15 @@ export function AuthPage({ mode = 'login' }) {
             </span>
             <div className="min-w-0">
               <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-teal-200">
-                {isSignup ? 'Your next step starts here' : 'Good to see you again'}
+                {isSignup ? 'Start here' : 'Welcome back'}
               </p>
               <h1 className="mt-0.5 font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
-                {isSignup ? "Let's find your next opportunity." : 'Welcome back!'}
+                {isSignup ? 'Find schemes for you.' : 'Welcome back!'}
               </h1>
               <p className="mt-1 text-xs leading-relaxed text-slate-200 sm:text-sm">
                 {isSignup
-                  ? 'Create your account to discover scholarships and schemes that match your goals.'
-                  : 'Pick up where you left off and discover support for your goals.'}
+                  ? 'Create an account to find schemes and scholarships.'
+                  : 'Sign in to find schemes and scholarships.'}
               </p>
             </div>
           </div>
@@ -226,7 +226,7 @@ export function AuthPage({ mode = 'login' }) {
                 htmlFor="auth-email"
                 className="block text-sm font-semibold text-navy-900 dark:text-slate-100"
               >
-                Email Address
+                Email
               </label>
               <div className="relative mt-1.5">
                 <Mail
@@ -343,7 +343,7 @@ export function AuthPage({ mode = 'login' }) {
                 className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-teal-800 shadow-2xs ring-1 ring-teal-200 transition-colors hover:bg-teal-50 disabled:opacity-60 dark:bg-navy-900 dark:text-teal-300 dark:ring-teal-500/40 dark:hover:bg-navy-800"
               >
                 <Sparkles className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-                <span>Autofill Demo Login</span>
+                <span>Fill Demo Login</span>
               </button>
             </div>
           )}

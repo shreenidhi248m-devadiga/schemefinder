@@ -56,7 +56,7 @@ export function SchemeDetailModal({
           {scheme.lastVerifiedAt && (
             <span className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-xs font-medium text-teal-800 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-300">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Verified {scheme.lastVerifiedAt}
+              Checked {scheme.lastVerifiedAt}
             </span>
           )}
           {scheme.benefitHighlight && (
@@ -93,14 +93,14 @@ export function SchemeDetailModal({
             <li className="flex items-start gap-2">
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600 dark:bg-teal-400" aria-hidden="true" />
               <span>
-                <strong className="font-semibold text-navy-900 dark:text-slate-100">Application window:</strong>{' '}
-                {scheme.lastDate || 'Check the official website for current dates.'}
+                <strong className="font-semibold text-navy-900 dark:text-slate-100">Deadline:</strong>{' '}
+                {scheme.lastDate || 'Check the official website for dates.'}
               </span>
             </li>
             <li className="flex items-start gap-2">
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600 dark:bg-teal-400" aria-hidden="true" />
               <span>
-                <strong className="font-semibold text-navy-900 dark:text-slate-100">Official source:</strong>{' '}
+                <strong className="font-semibold text-navy-900 dark:text-slate-100">Official website:</strong>{' '}
                 {scheme.officialPortalName}
                 {scheme.lastVerifiedAt ? ` (Last verified ${scheme.lastVerifiedAt})` : ''}
               </span>
@@ -111,7 +111,7 @@ export function SchemeDetailModal({
         {/* Eligibility Requirements */}
         <div className="mt-5 rounded-xl border border-navy-800 bg-navy-900 p-4 shadow-sm sm:p-5 dark:border-slate-700 dark:bg-navy-800">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-teal-200">
-            Eligibility Requirements
+            Who can apply
           </h3>
           <ul className="mt-2.5 space-y-2 text-sm text-slate-100">
             {scheme.keyRequirements.map((req, idx) => (
@@ -128,7 +128,7 @@ export function SchemeDetailModal({
           <div className="mt-5 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-700 dark:bg-navy-950/60">
             <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-navy-900 dark:text-teal-300">
               <FileText className="h-4 w-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-              <span>Required Documents</span>
+              <span>Documents needed</span>
             </h3>
             <ul className="mt-2.5 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
               {scheme.requiredDocuments.map((doc, idx) => (
@@ -146,7 +146,7 @@ export function SchemeDetailModal({
           <div className="mt-5 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-700 dark:bg-navy-950/60">
             <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-navy-900 dark:text-teal-300">
               <Scale className="h-4 w-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-              <span>Benefits &amp; Limitations</span>
+              <span>Benefits and limits</span>
             </h3>
             <ul className="mt-2.5 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
               {scheme.benefitsAndLimitations.map((item, idx) => (
@@ -184,11 +184,11 @@ export function SchemeDetailModal({
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
           <div>
             <p className="text-sm font-bold text-navy-900 dark:text-white">
-              Important before you apply
+              Before you apply
             </p>
             <p className="mt-1 leading-relaxed">
-              SchemeFinder AI is an independent guide and does not guarantee approval. Confirm the
-              latest rules, documents, and deadlines on{' '}
+              SchemeFinder AI is an independent guide. Approval is not guaranteed. Check the latest
+              rules, documents, and dates on{' '}
               <span className="font-semibold text-navy-900 dark:text-white">
                 {scheme.officialPortalName}
               </span>{' '}
@@ -233,7 +233,7 @@ export function SchemeDetailModal({
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-700 dark:bg-teal-500 dark:text-navy-950 dark:hover:bg-teal-400"
             >
-              <span>Visit {scheme.officialPortalName}</span>
+              <span>Open official website</span>
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>

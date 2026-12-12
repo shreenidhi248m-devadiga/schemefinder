@@ -64,7 +64,7 @@ export function TopNavbar({
               {greeting}
             </h1>
             <p className="hidden text-xs text-slate-500 sm:block dark:text-slate-400">
-              Track your eligibility profile, bookmarks, and verified government opportunities.
+              See your profile, saved schemes, and applications.
             </p>
           </div>
         </div>
@@ -80,7 +80,7 @@ export function TopNavbar({
               type="search"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search schemes & scholarships..."
+              placeholder="Search schemes..."
               aria-label="Search schemes and scholarships"
               className="w-full rounded-xl border border-slate-200 bg-slate-50/80 py-2 pr-3.5 pl-9 text-sm text-navy-900 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-navy-900 dark:text-slate-100 dark:focus:border-teal-400 dark:focus:bg-navy-950"
             />
@@ -121,10 +121,10 @@ export function TopNavbar({
               <div className="absolute right-0 z-40 mt-2 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-navy-900">
                 <div className="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
                   <p className="truncate text-sm font-bold text-navy-900 dark:text-white">
-                    {displayName || 'Signed-in Account'}
+                    {displayName || 'Your Account'}
                   </p>
                   <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-                    {user?.email || 'Authenticated user'}
+                    {user?.email || ''}
                   </p>
                 </div>
                 <div className="p-1.5">

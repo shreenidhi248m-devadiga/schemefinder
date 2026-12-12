@@ -31,7 +31,7 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
     } catch (err) {
       setStatusMessage({
         type: 'error',
-        text: err.message || 'Unable to complete authentication. Please try again.',
+        text: err.message || 'We could not sign you in. Please try again.',
       })
     } finally {
       setSubmitting(false)
@@ -79,13 +79,13 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
   const validate = () => {
     const next = {}
     if (isSignup && !values.fullName.trim()) {
-      next.fullName = 'Please enter your full name.'
+      next.fullName = 'Enter your full name.'
     }
     if (!values.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
-      next.email = 'Please enter a valid email address.'
+      next.email = 'Enter a valid email address.'
     }
     if (!values.password || values.password.length < 8) {
-      next.password = 'Password must be at least 8 characters long.'
+      next.password = 'Use at least 8 characters for your password.'
     }
     setErrors(next)
     return Object.keys(next).length === 0
@@ -132,10 +132,10 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
               </span>
               <div className="min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-teal-200">
-                  Your next opportunity starts here
+                  Find schemes for you
                 </p>
                 <p className="mt-0.5 text-sm font-semibold text-white sm:text-[15px]">
-                  Sign in or create a free account to find schemes
+                  Sign in or create a free account
                 </p>
               </div>
             </div>
@@ -246,7 +246,7 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
                   htmlFor="modal-auth-email"
                   className="block text-sm font-semibold text-navy-900 dark:text-slate-100"
                 >
-                  Email Address
+                  Email
                 </label>
                 <div className="relative mt-1.5">
                   <Mail
@@ -357,7 +357,7 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
                     <span>{isSignup ? 'Creating account...' : 'Signing in...'}</span>
                   </>
                 ) : (
-                  <span>{isSignup ? 'Create Account & Find Schemes' : 'Login & Find Schemes'}</span>
+                  <span>{isSignup ? 'Create Account' : 'Sign In'}</span>
                 )}
               </button>
             </form>
@@ -371,7 +371,7 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
                   className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-teal-800 shadow-2xs ring-1 ring-teal-200 transition-colors hover:bg-teal-50 disabled:opacity-60 dark:bg-navy-900 dark:text-teal-300 dark:ring-teal-500/40 dark:hover:bg-navy-800"
                 >
                   <Sparkles className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-                  <span>Autofill Demo Login</span>
+                  <span>Fill Demo Login</span>
                 </button>
               </div>
             )}

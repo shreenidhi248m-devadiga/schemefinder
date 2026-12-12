@@ -56,13 +56,13 @@ export function EligibilitySearch({ onSelectScheme }) {
   const validate = () => {
     const nextErrors = {}
     if (!formState.state) {
-      nextErrors.state = 'Please select your state or union territory.'
+      nextErrors.state = 'Choose your state or UT.'
     }
     if (!formState.educationLevel) {
-      nextErrors.educationLevel = 'Please choose your current education level.'
+      nextErrors.educationLevel = 'Choose your education level.'
     }
     if (!formState.category) {
-      nextErrors.category = 'Please choose a scheme category to explore.'
+      nextErrors.category = 'Choose a scheme type.'
     }
     setErrors(nextErrors)
     return Object.keys(nextErrors).length === 0
@@ -100,7 +100,7 @@ export function EligibilitySearch({ onSelectScheme }) {
         type: 'error',
         message:
           err.message ||
-          'We could not complete your eligibility search right now. Please try again.',
+          'We could not find schemes right now. Please try again.',
         results: [],
       })
     } finally {
@@ -158,18 +158,18 @@ export function EligibilitySearch({ onSelectScheme }) {
             </span>
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
-                Quick Eligibility Check
+                Check for Schemes
               </span>
               <h2
                 id="eligibility-search-heading"
                 className="mt-0.5 font-display text-xl font-bold text-navy-900 sm:text-2xl dark:text-white"
               >
-                Search Schemes Tailored to Your Profile
+                Find Schemes for You
               </h2>
             </div>
           </div>
           <span className="inline-flex w-fit items-center rounded-full border border-teal-200/80 bg-white/85 px-3 py-1 text-xs font-semibold text-navy-800 shadow-2xs dark:border-slate-700 dark:bg-navy-950/80 dark:text-slate-200">
-            All 3 fields required
+            Fill all 3 fields
           </span>
         </div>
 
@@ -183,7 +183,7 @@ export function EligibilitySearch({ onSelectScheme }) {
                   className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200"
                 >
                   <MapPin className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-                  <span>State / UT</span>
+                  <span>State</span>
                   <span className="text-rose-600 dark:text-rose-400" aria-hidden="true">
                     *
                   </span>
@@ -203,7 +203,7 @@ export function EligibilitySearch({ onSelectScheme }) {
                         : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20 dark:border-slate-700 dark:focus:border-teal-400'
                     }`}
                   >
-                    <option value="">Select state or region</option>
+                    <option value="">Choose your state</option>
                     {STATES_AND_UTS.map((stateName) => (
                       <option key={stateName} value={stateName}>
                         {stateName}
@@ -253,7 +253,7 @@ export function EligibilitySearch({ onSelectScheme }) {
                         : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20 dark:border-slate-700 dark:focus:border-teal-400'
                     }`}
                   >
-                    <option value="">Select education level</option>
+                    <option value="">Choose your level</option>
                     {EDUCATION_LEVELS.map((level) => (
                       <option key={level.value} value={level.value}>
                         {level.label}
@@ -283,7 +283,7 @@ export function EligibilitySearch({ onSelectScheme }) {
                   className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200"
                 >
                   <Layers className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-                  <span>Scheme Category</span>
+                  <span>Scheme type</span>
                   <span className="text-rose-600 dark:text-rose-400" aria-hidden="true">
                     *
                   </span>
@@ -303,7 +303,7 @@ export function EligibilitySearch({ onSelectScheme }) {
                         : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20 dark:border-slate-700 dark:focus:border-teal-400'
                     }`}
                   >
-                    <option value="">Select category</option>
+                    <option value="">Choose a type</option>
                     {SCHEME_CATEGORIES.map((cat) => (
                       <option key={cat.value} value={cat.value}>
                         {cat.label}
@@ -336,12 +336,12 @@ export function EligibilitySearch({ onSelectScheme }) {
                   {loading ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                      <span>Checking Eligibility...</span>
+                      <span>Checking...</span>
                     </>
                   ) : (
                     <>
                       <Search className="h-4 w-4 text-teal-300 dark:text-navy-950" aria-hidden="true" />
-                      <span>Find Eligible Schemes</span>
+                      <span>Find Schemes</span>
                     </>
                   )}
                 </button>
@@ -351,7 +351,7 @@ export function EligibilitySearch({ onSelectScheme }) {
             {/* Quick Category Presets */}
             <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-navy-900/10 pt-4 dark:border-slate-700/60">
               <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                Quick select category:
+                Popular types:
               </span>
               {SCHEME_CATEGORIES.slice(0, 4).map((cat) => {
                 const active = formState.category === cat.value
@@ -383,11 +383,11 @@ export function EligibilitySearch({ onSelectScheme }) {
                 <Info className="mt-0.5 h-5 w-5 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
                 <div className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
                   <p className="font-semibold text-navy-900 dark:text-white">
-                    Backend Scheme-Matching Service Not Connected
+                    Scheme matching is not set up yet
                   </p>
                   <p>{searchStatus.message}</p>
                   <p className="text-xs text-slate-600 dark:text-slate-400">
-                    Selected criteria: <span className="font-medium">{formState.state}</span> ·{' '}
+                    Your choices: <span className="font-medium">{formState.state}</span> ·{' '}
                     <span className="font-medium">
                       {EDUCATION_LEVELS.find((l) => l.value === formState.educationLevel)?.label}
                     </span>{' '}
@@ -395,20 +395,20 @@ export function EligibilitySearch({ onSelectScheme }) {
                     <span className="font-medium">
                       {SCHEME_CATEGORIES.find((c) => c.value === formState.category)?.label}
                     </span>
-                    . No unverified or fabricated matches are shown.
+                    . We do not show unverified matches.
                   </p>
                   <div className="flex flex-wrap items-center gap-3 pt-1">
                     <a
                       href="#featured-schemes"
                       className="text-xs font-semibold text-teal-700 underline underline-offset-4 hover:text-teal-800 dark:text-teal-400 dark:hover:text-teal-300"
                     >
-                      Browse Featured Opportunities
+                      Browse Schemes
                     </a>
                     <Link
                       to="/signup?redirect=eligibility"
                       className="text-xs font-semibold text-navy-900 underline underline-offset-4 hover:text-navy-700 dark:text-slate-200 dark:hover:text-white"
                     >
-                      Create Account for Full Matching
+                      Create an Account
                     </Link>
                   </div>
                 </div>
@@ -424,7 +424,7 @@ export function EligibilitySearch({ onSelectScheme }) {
               <div className="flex items-start gap-3">
                 <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
                 <div>
-                  <p className="font-semibold">Unable to fetch scheme matches</p>
+                  <p className="font-semibold">Could not load schemes</p>
                   <p className="mt-1">{searchStatus.message}</p>
                 </div>
               </div>
@@ -442,13 +442,13 @@ export function EligibilitySearch({ onSelectScheme }) {
                     No matching schemes found
                   </p>
                   <p className="mt-1">
-                    Try broadening your state or category filter, or explore official portals below.
+                    Try another state or scheme type.
                   </p>
                 </div>
               ) : (
                 <div>
                   <p className="mb-4 text-sm font-semibold text-navy-900 dark:text-white">
-                    Showing {searchStatus.results.length} verified matching scheme(s)
+                    Found {searchStatus.results.length} verified scheme(s)
                   </p>
                   <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                     {searchStatus.results.map((scheme) => (

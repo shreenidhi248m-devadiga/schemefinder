@@ -29,8 +29,8 @@ export function Footer() {
               <Logo dark />
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
-              An independent platform helping students and citizens discover relevant government
-              schemes and scholarships with clear eligibility summaries and direct official links.
+              An independent site that helps people find government schemes and scholarships, with
+              simple details and official links.
             </p>
           </div>
 
@@ -114,7 +114,7 @@ export function Footer() {
           {/* Legal */}
           <div className="md:col-span-3">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-white">
-              Policies &amp; Trust
+              Policies
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
@@ -142,7 +142,7 @@ export function Footer() {
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-slate-800 pt-8 text-xs text-slate-400 sm:flex-row sm:items-center">
           <p>&copy; {new Date().getFullYear()} SchemeFinder AI. All rights reserved.</p>
           <p>
-            Independent discovery platform — not affiliated with any government ministry or agency.
+            Independent site — not run by a government office.
           </p>
         </div>
       </div>

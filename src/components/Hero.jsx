@@ -7,18 +7,18 @@ import {
 
 const TRUST_HIGHLIGHTS = [
   {
-    label: 'Source Transparency',
-    value: 'Direct Official Portals',
+    label: 'Official links',
+    value: 'Government websites',
     icon: Landmark,
   },
   {
-    label: 'Matching Focus',
-    value: 'State & Education Filters',
+    label: 'Your details',
+    value: 'State and education',
     icon: SlidersHorizontal,
   },
   {
-    label: 'Clear Guidance',
-    value: 'Verified Scheme Attribution',
+    label: 'Clear information',
+    value: 'Checked scheme details',
     icon: BadgeCheck,
   },
 ]
@@ -62,21 +62,20 @@ export function Hero({ children }) {
         <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-white/95 px-4 py-1.5 text-xs font-semibold tracking-wide text-teal-800 shadow-xs backdrop-blur-xs dark:border-teal-500/30 dark:bg-navy-900/90 dark:text-teal-300">
           <span className="h-2 w-2 rounded-full bg-teal-500" aria-hidden="true" />
           <ShieldCheck className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-          <span>Independent Scheme &amp; Scholarship Discovery</span>
+          <span>Government schemes and scholarships</span>
         </div>
 
         {/* Hero Headline */}
         <h1 className="mx-auto mt-7 max-w-4xl font-display text-4xl font-extrabold tracking-[-0.03em] text-navy-900 sm:text-5xl lg:text-[3.75rem] lg:leading-[1.08] dark:text-white">
-          Find the Right Government Schemes.{' '}
+          Find schemes and scholarships that fit you.{' '}
           <span className="bg-gradient-to-r from-teal-600 to-teal-500 bg-clip-text text-transparent [-webkit-background-clip:text] [-webkit-text-fill-color:transparent] dark:from-teal-400 dark:to-teal-300">
-            Unlock Your Opportunities.
+            Start here.
           </span>
         </h1>
 
         {/* Supporting Text */}
         <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
-          Discover scholarships and government benefits that match your eligibility, education, and
-          needs — all in one place.
+          Find scholarships and government help based on your location, education, and needs.
         </p>
 
         {/* Primary & Secondary CTAs */}
@@ -86,7 +85,7 @@ export function Hero({ children }) {
             onClick={scrollToFeatured}
             className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-7 py-3.5 text-sm font-semibold text-navy-900 shadow-xs transition-all hover:-translate-y-0.5 hover:border-navy-700/30 hover:bg-slate-50 dark:border-slate-700 dark:bg-navy-900/90 dark:text-slate-100 dark:hover:border-slate-500 dark:hover:bg-navy-800"
           >
-            Explore Opportunities
+            Explore Schemes
           </a>
         </div>
       </div>
@@ -125,7 +124,7 @@ export function Hero({ children }) {
         {/* Recognized Public Portals Strip */}
         <div className="mx-auto mt-10 max-w-4xl border-t border-slate-200/70 pt-6 dark:border-slate-800/70">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
-            Referencing Official Public Portals Including
+            Official websites
           </p>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
             {PORTAL_REFERENCES.map((portal) => (

@@ -54,7 +54,7 @@ export function NotificationMenu({ notifications = [] }) {
               Notifications
             </h2>
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              {unreadCount > 0 ? `${unreadCount} active` : 'All caught up'}
+              {unreadCount > 0 ? `${unreadCount} new` : 'All caught up'}
             </span>
           </div>
 
@@ -66,7 +66,7 @@ export function NotificationMenu({ notifications = [] }) {
                   No new notifications
                 </p>
                 <p className="mt-1">
-                  Verified deadline alerts for your saved schemes will appear here when available.
+                  Alerts for saved schemes will show here when available.
                 </p>
               </div>
             ) : (

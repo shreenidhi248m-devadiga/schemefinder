@@ -57,11 +57,10 @@ export function FeaturedOpportunities({ onSelectScheme }) {
               id="featured-schemes-heading"
               className="mt-3 font-display text-3xl font-bold tracking-tight text-navy-900 sm:text-4xl dark:text-white"
             >
-              Featured Opportunities
+              Featured Schemes
             </h2>
             <p className="mt-3 text-base text-slate-600 dark:text-slate-300">
-              Verified flagship schemes with clear eligibility summaries and direct official portal
-              links.
+              Explore schemes, check who can apply, and visit official websites.
             </p>
           </div>
 
@@ -94,7 +93,7 @@ export function FeaturedOpportunities({ onSelectScheme }) {
         {loading && (
           <div className="mt-12 flex items-center justify-center gap-2 py-12 text-sm font-medium text-slate-600 dark:text-slate-300">
             <Loader2 className="h-5 w-5 animate-spin text-teal-600 dark:text-teal-400" aria-hidden="true" />
-            <span>Loading featured opportunities...</span>
+            <span>Loading schemes...</span>
           </div>
         )}
 

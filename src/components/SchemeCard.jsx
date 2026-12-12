@@ -20,7 +20,7 @@ export function SchemeCard({ scheme, onViewDetails }) {
           {scheme.lastVerifiedAt && (
             <span className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-300">
               <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-              Verified {scheme.lastVerifiedAt}
+              Checked {scheme.lastVerifiedAt}
             </span>
           )}
         </div>
@@ -43,7 +43,7 @@ export function SchemeCard({ scheme, onViewDetails }) {
           <Users className="mt-0.5 h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden="true" />
           <span>
             <strong className="font-semibold text-navy-900 dark:text-slate-100">
-              Eligible applicants:
+              For:
             </strong>{' '}
             {scheme.eligibleApplicants}
           </span>
@@ -52,7 +52,7 @@ export function SchemeCard({ scheme, onViewDetails }) {
         {/* Key Eligibility Requirements */}
         <div className="mt-4">
           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Key Eligibility Requirements
+            Who can apply
           </p>
           <ul className="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
             {scheme.keyRequirements.map((req, index) => (
@@ -74,9 +74,9 @@ export function SchemeCard({ scheme, onViewDetails }) {
           <Calendar className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
           <span>
             <strong className="font-medium text-navy-900 dark:text-slate-100">
-              Application window:
+              Deadline:
             </strong>{' '}
-            {hasVerifiedLastDate ? scheme.lastDate : 'Check official portal'}
+            {hasVerifiedLastDate ? scheme.lastDate : 'Check official website'}
           </span>
         </div>
 
@@ -96,7 +96,7 @@ export function SchemeCard({ scheme, onViewDetails }) {
             rel="noopener noreferrer"
             className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-navy-900 transition-colors hover:border-teal-600 hover:bg-teal-50/40 hover:text-teal-700 dark:border-slate-700 dark:bg-navy-950 dark:text-slate-100 dark:hover:border-teal-400 dark:hover:text-teal-300"
           >
-            <span>Official Source</span>
+            <span>Official Website</span>
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
         </div>

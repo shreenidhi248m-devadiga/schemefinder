@@ -66,21 +66,21 @@ export function ApplicationTracker({
               id="application-tracker-heading"
               className="font-display text-lg font-bold text-navy-900 dark:text-white"
             >
-              Application Tracker
+              My Applications
             </h2>
             <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
-              Record and organize your personal application stages across official portals.
+              Track your progress and update it yourself.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Honest Self-Managed Notice */}
+      {/* Self-managed status notice */}
       <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-navy-950/60 dark:text-slate-300">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden="true" />
         <p>
-          Application statuses below are self-recorded by you for tracking purposes. Always verify
-          your official submission status directly on the administering government portal.
+          You update these statuses yourself. Check the official website for your real application
+          status.
         </p>
       </div>
 
@@ -100,7 +100,7 @@ export function ApplicationTracker({
               }}
               className="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3 py-2.5 text-xs font-medium text-navy-900 focus:border-teal-600 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-navy-950 dark:text-slate-100"
             >
-              <option value="">Choose a scheme to track...</option>
+              <option value="">              Choose a scheme...</option>
               {untrackedSchemes.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
@@ -164,8 +164,8 @@ export function ApplicationTracker({
         {trackedApps.length === 0 ? (
           <EmptyState
             icon={ClipboardCheck}
-            title="No tracked applications yet"
-            description="Add a scheme above or click Track on any recommended scheme to monitor your personal preparation and submission progress."
+            title="No applications yet"
+            description="Add a scheme above or select Track on a scheme to follow your progress."
             actionLabel="Explore Schemes"
             onAction={onExploreSchemes}
           />

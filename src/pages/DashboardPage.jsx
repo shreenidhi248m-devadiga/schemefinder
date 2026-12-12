@@ -320,7 +320,7 @@ export function DashboardPage() {
             <div className="flex items-start gap-3">
               <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
               <div>
-                <p className="font-bold">Could not load dashboard workspace</p>
+                <p className="font-bold">Could not load your dashboard</p>
                 <p className="mt-1">{loadError}</p>
               </div>
             </div>
@@ -358,7 +358,7 @@ export function DashboardPage() {
               <section aria-label="Dashboard summary">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                   <StatCard
-                    label="Eligible Matches"
+                    label="Matching Schemes"
                     value={
                       profile.state || profile.educationLevel
                         ? eligibleMatches.length
@@ -366,8 +366,8 @@ export function DashboardPage() {
                     }
                     hint={
                       profile.state || profile.educationLevel
-                        ? 'Based on your saved profile criteria'
-                        : 'Complete your profile to calculate matches'
+                        ? 'Based on your profile'
+                        : 'Add your details to find matches'
                     }
                     icon={CheckCircle2}
                     accent="teal"
@@ -377,19 +377,19 @@ export function DashboardPage() {
                     value={savedIds.length}
                     hint={
                       savedIds.length > 0
-                        ? 'Bookmarked for quick reference'
-                        : 'Bookmark schemes to track them here'
+                        ? 'Saved for later'
+                        : 'Save schemes to find them here'
                     }
                     icon={Bookmark}
                     accent="navy"
                   />
                   <StatCard
-                    label="Applications in Progress"
+                    label="Active Applications"
                     value={inProgressCount}
                     hint={
                       inProgressCount > 0
-                        ? 'Self-tracked active applications'
-                        : 'No active tracked applications yet'
+                        ? 'Applications you are tracking'
+                        : 'No applications yet'
                     }
                     icon={ClipboardCheck}
                     accent="teal"
@@ -399,8 +399,8 @@ export function DashboardPage() {
                     value={upcomingDeadlinesCount}
                     hint={
                       upcomingDeadlinesCount > 0
-                        ? 'Verified cutoff dates approaching'
-                        : 'No verified fixed deadlines saved'
+                        ? 'Confirmed dates coming up'
+                        : 'No confirmed dates saved'
                     }
                     icon={CalendarClock}
                     accent="navy"
@@ -422,7 +422,7 @@ export function DashboardPage() {
                           Recommended for You
                         </h2>
                         <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                          Verified opportunities with official links and eligibility summaries.
+                          Schemes with official links and clear details.
                         </p>
                       </div>
                     </div>
@@ -456,8 +456,8 @@ export function DashboardPage() {
                     <div className="mt-5">
                       {renderSchemeGrid(
                         filteredSchemes,
-                        'No schemes match the current filter',
-                        'Try selecting another category or clearing your search query.'
+                        'No schemes match these filters',
+                        'Try another type or clear your search.'
                       )}
                     </div>
                   </section>
@@ -469,15 +469,6 @@ export function DashboardPage() {
                     compact
                   />
 
-                  {/* Application Tracker */}
-                  <ApplicationTracker
-                    schemes={schemes}
-                    trackedApps={trackedApps}
-                    onUpsertApp={handleUpsertTracked}
-                    onDeleteApp={handleDeleteTracked}
-                    onExploreSchemes={() => handleSelectTab('find-schemes')}
-                    onViewDetails={handleOpenDetails}
-                  />
                 </div>
 
                 {/* Right Deadline & Activity Panel */}
@@ -502,7 +493,7 @@ export function DashboardPage() {
                     Find Schemes
                   </h2>
                   <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                    Explore verified schemes filtered by category or search keywords.
+                    Browse schemes by type or search by name.
                   </p>
                 </div>
                 <button
@@ -511,7 +502,7 @@ export function DashboardPage() {
                   className="inline-flex w-fit items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-navy-900 hover:bg-slate-50 dark:border-slate-700 dark:bg-navy-900 dark:text-slate-100"
                 >
                   <SlidersHorizontal className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
-                  <span>Edit Eligibility Filters</span>
+                  <span>Edit Profile</span>
                 </button>
               </div>
 
@@ -535,7 +526,7 @@ export function DashboardPage() {
               {renderSchemeGrid(
                 filteredSchemes,
                 'No matching schemes found',
-                'Adjust your category filter or search bar query to view available schemes.'
+                'Try another type or clear your search.'
               )}
             </div>
           )}
@@ -547,21 +538,21 @@ export function DashboardPage() {
                 <div className="flex items-center gap-2 text-teal-600 dark:text-teal-400">
                   <GraduationCap className="h-5 w-5" aria-hidden="true" />
                   <span className="text-xs font-bold uppercase tracking-wider">
-                    Education Financial Support
+                    Help with education costs
                   </span>
                 </div>
                 <h2 className="mt-1 font-display text-2xl font-bold text-navy-900 dark:text-white">
                   Scholarships
                 </h2>
                 <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                  Verified educational scholarships with direct official portal attribution.
+                  Scholarships with links to official websites.
                 </p>
               </div>
 
               {renderSchemeGrid(
                 filteredSchemes,
-                'No scholarships match your search',
-                'Clear your search query or update your education profile.'
+                'No scholarships found',
+                'Clear your search or update your education details.'
               )}
             </div>
           )}
@@ -574,14 +565,14 @@ export function DashboardPage() {
                   Saved Schemes
                 </h2>
                 <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                  Opportunities you bookmarked for quick review and application planning.
+                  Schemes you saved for later.
                 </p>
               </div>
 
               {renderSchemeGrid(
                 filteredSchemes,
                 'No saved schemes yet',
-                'Click the bookmark icon on any scheme card to save it here for easy access.'
+                'Select the bookmark on a scheme to save it here.'
               )}
             </div>
           )}
@@ -629,7 +620,7 @@ export function DashboardPage() {
                     Account Settings
                   </h2>
                   <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
-                    Manage appearance, session security, and account preferences.
+                    Change your theme and account settings.
                   </p>
                 </div>
               </div>
@@ -638,7 +629,7 @@ export function DashboardPage() {
                 <div className="flex items-center justify-between rounded-xl border border-slate-200 p-4 dark:border-slate-800">
                   <div>
                     <p className="text-sm font-semibold text-navy-900 dark:text-white">
-                      Color Appearance
+                      Theme
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       Current theme: {theme === 'dark' ? 'Dark Mode' : 'Light Mode'}
@@ -657,11 +648,10 @@ export function DashboardPage() {
                   <Shield className="mt-0.5 h-5 w-5 shrink-0 text-teal-600 dark:text-teal-400" />
                   <div className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                     <p className="text-sm font-semibold text-navy-900 dark:text-white">
-                      Session &amp; Security Status
+                      Account Security
                     </p>
                     <p className="mt-1">
-                      Authenticated session active via HttpOnly cookie. Passwords and secrets are
-                      never stored in browser client state.
+                      Your password is not saved with your profile or dashboard data.
                     </p>
                   </div>
                 </div>
@@ -672,7 +662,7 @@ export function DashboardPage() {
                     onClick={handleLogout}
                     className="rounded-xl bg-rose-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-rose-700"
                   >
-                    Logout of Session
+                    Log Out
                   </button>
                 </div>
               </div>

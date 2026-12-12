@@ -20,7 +20,7 @@ export function RecommendedSchemeCard({
             {scheme.lastVerifiedAt && (
               <span className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-300">
                 <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                Verified {scheme.lastVerifiedAt}
+                Checked {scheme.lastVerifiedAt}
               </span>
             )}
           </div>
@@ -62,7 +62,7 @@ export function RecommendedSchemeCard({
         {/* Eligibility Summary */}
         <div className="mt-3.5 rounded-xl bg-slate-50/80 p-3 text-xs leading-relaxed text-slate-600 dark:bg-navy-950/60 dark:text-slate-300">
           <strong className="font-semibold text-navy-900 dark:text-slate-100">
-            Eligibility summary:
+            Who can apply:
           </strong>{' '}
           {scheme.eligibilitySummary || scheme.eligibleApplicants}
         </div>
@@ -73,16 +73,17 @@ export function RecommendedSchemeCard({
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
           <span className="inline-flex items-center gap-1.5">
             <Calendar className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-            <span>{scheme.lastDate || 'Check official portal'}</span>
+            <span>{scheme.lastDate || 'Check official website'}</span>
           </span>
           <a
             href={scheme.officialUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline dark:text-teal-400"
+            title={scheme.officialPortalName}
+            className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-teal-200/80 bg-teal-50/80 px-2.5 py-1.5 font-semibold text-teal-800 shadow-xs transition-colors hover:border-teal-400 hover:bg-teal-100 dark:border-teal-500/25 dark:bg-teal-500/10 dark:text-teal-300 dark:hover:border-teal-400/50 dark:hover:bg-teal-500/15"
           >
-            <span>{scheme.officialPortalName}</span>
-            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            <span className="break-words text-left">{scheme.officialPortalName}</span>
+            <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
           </a>
         </div>
 

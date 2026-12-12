@@ -58,14 +58,14 @@ export function EligibilityProfileCard({
     setErrors({})
     setSaveNotice({
       type: 'info',
-      text: 'Sample profile fields filled for preview. Click "Complete My Profile" to apply.',
+      text: 'Sample details added. Save your profile to continue.',
     })
   }
 
   const validate = () => {
     const next = {}
-    if (!formValues.state) next.state = 'State / UT helps match state-specific schemes.'
-    if (!formValues.educationLevel) next.educationLevel = 'Education level filters scholarship tiers.'
+    if (!formValues.state) next.state = 'Choose a state to find local schemes.'
+    if (!formValues.educationLevel) next.educationLevel = 'Choose your education level to find scholarships.'
     setErrors(next)
     return Object.keys(next).length === 0
   }
@@ -80,8 +80,8 @@ export function EligibilityProfileCard({
       setSaveNotice({
         type: 'success',
         text: res.persistedToBackend
-          ? 'Your eligibility profile has been saved.'
-          : 'Profile updated in local preview mode. Connect backend API to save permanently.',
+          ? 'Profile saved.'
+          : 'Profile updated for this preview only. It will not be saved after you leave.',
       })
       if (compact) setEditing(false)
     } catch (err) {
@@ -115,10 +115,10 @@ export function EligibilityProfileCard({
               id="eligibility-profile-heading"
               className="font-display text-lg font-bold text-navy-900 dark:text-white"
             >
-              Eligibility Profile
+              My Profile
             </h2>
             <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
-              Only essential details are used to filter relevant schemes—no sensitive IDs required.
+              We use these details to find schemes. You do not need to share ID numbers.
             </p>
           </div>
         </div>
@@ -130,7 +130,7 @@ export function EligibilityProfileCard({
             className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 transition-colors hover:bg-teal-100 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-300 dark:hover:bg-teal-500/20"
           >
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Autofill Sample</span>
+            <span>Fill Sample</span>
           </button>
           {compact && (
             <button
@@ -147,7 +147,7 @@ export function EligibilityProfileCard({
       {/* Completion Bar */}
       <div className="mt-5 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-navy-950/60">
         <div className="flex items-center justify-between text-xs font-semibold">
-          <span className="text-navy-900 dark:text-slate-200">Profile Completion</span>
+          <span className="text-navy-900 dark:text-slate-200">Profile progress</span>
           <span className="text-teal-700 dark:text-teal-400">{completion}% complete</span>
         </div>
         <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-navy-800">
@@ -195,7 +195,7 @@ export function EligibilityProfileCard({
                 htmlFor="profile-state"
                 className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200"
               >
-                State / UT *
+                State *
               </label>
               <select
                 id="profile-state"
@@ -203,7 +203,7 @@ export function EligibilityProfileCard({
                 onChange={(e) => handleChange('state', e.target.value)}
                 className={inputClass}
               >
-                <option value="">Select state or region</option>
+                <option value="">Choose your state</option>
                 {STATES_AND_UTS.map((s) => (
                   <option key={s} value={s}>
                     {s}
@@ -211,7 +211,7 @@ export function EligibilityProfileCard({
                 ))}
               </select>
               <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                Needed to include state-sponsored schemes and domicile scholarships.
+                Helps us find schemes in your state.
               </p>
               {errors.state && (
                 <p role="alert" className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">
@@ -236,7 +236,7 @@ export function EligibilityProfileCard({
                 className={inputClass}
               />
               <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                Optional; helps narrow regional welfare and rural support programs.
+                Optional. Helps us find local schemes.
               </p>
             </div>
 
@@ -261,7 +261,7 @@ export function EligibilityProfileCard({
                 ))}
               </select>
               <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                Needed to match pre-matric, UG, PG, or vocational eligibility rules.
+                Helps us find schemes for your education level.
               </p>
               {errors.educationLevel && (
                 <p role="alert" className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">
@@ -275,7 +275,7 @@ export function EligibilityProfileCard({
                 htmlFor="profile-course"
                 className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200"
               >
-                Course or Qualification
+                Course or study
               </label>
               <input
                 id="profile-course"
@@ -286,7 +286,7 @@ export function EligibilityProfileCard({
                 className={inputClass}
               />
               <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                Helps distinguish general degrees from professional or technical courses.
+                Helps us find schemes for your course.
               </p>
             </div>
 
@@ -295,7 +295,7 @@ export function EligibilityProfileCard({
                 htmlFor="profile-income"
                 className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200"
               >
-                Annual Family Income Range
+                Family income per year
               </label>
               <select
                 id="profile-income"
@@ -311,7 +311,7 @@ export function EligibilityProfileCard({
                 ))}
               </select>
               <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                Many scholarships and welfare programs apply household income ceilings.
+                Some schemes have an income limit.
               </p>
             </div>
 
@@ -320,7 +320,7 @@ export function EligibilityProfileCard({
                 htmlFor="profile-notes"
                 className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200"
               >
-                Other Relevant Eligibility Goals
+                Other details (optional)
               </label>
               <textarea
                 id="profile-notes"

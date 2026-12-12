@@ -3,23 +3,20 @@ import { ClipboardList, SearchCheck, Send } from 'lucide-react'
 const STEPS = [
   {
     number: '01',
-    title: 'Share Your Details',
-    description:
-      'Enter your education, location, and other relevant eligibility information.',
+    title: 'Add Your Details',
+    description: 'Choose your location, education, and other details.',
     icon: ClipboardList,
   },
   {
     number: '02',
-    title: 'Discover Matches',
-    description:
-      'Find schemes that may match your details and review their eligibility requirements.',
+    title: 'Find Schemes',
+    description: 'See schemes that may fit you and check who can apply.',
     icon: SearchCheck,
   },
   {
     number: '03',
-    title: 'Apply with Confidence',
-    description:
-      'Review official information and follow the official application link.',
+    title: 'Apply on the Official Website',
+    description: 'Check the rules and apply through the official website.',
     icon: Send,
   },
 ]
@@ -34,7 +31,7 @@ export function HowItWorks() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-flex items-center rounded-full bg-teal-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-teal-700 ring-1 ring-teal-200/70 dark:bg-teal-500/10 dark:text-teal-400 dark:ring-teal-500/30">
-            Simple, Guided Workflow
+            Three Simple Steps
           </span>
           <h2
             id="how-it-works-heading"
@@ -43,8 +40,7 @@ export function HowItWorks() {
             How It Works
           </h2>
           <p className="mt-3 text-base text-slate-600 dark:text-slate-300">
-            Go from scattered portals to clear, structured scheme discovery in three straightforward
-            steps.
+            Follow three simple steps to find and apply for schemes.
           </p>
         </div>
 

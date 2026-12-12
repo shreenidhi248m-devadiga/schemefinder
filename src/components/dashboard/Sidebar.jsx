@@ -20,9 +20,9 @@ export const DASHBOARD_NAV_ITEMS = [
   { id: 'find-schemes', label: 'Find Schemes', icon: Compass },
   { id: 'scholarships', label: 'Scholarships', icon: GraduationCap },
   { id: 'saved', label: 'Saved Schemes', icon: Bookmark },
-  { id: 'tracker', label: 'Application Tracker', icon: ClipboardCheck },
-  { id: 'profile', label: 'Eligibility Profile', icon: UserCheck },
-  { id: 'feedback', label: 'Feedback & Support', icon: MessageSquarePlus },
+  { id: 'tracker', label: 'My Applications', icon: ClipboardCheck },
+  { id: 'profile', label: 'My Profile', icon: UserCheck },
+  { id: 'feedback', label: 'Help & Feedback', icon: MessageSquarePlus },
   { id: 'settings', label: 'Settings', icon: Settings },
 ]
 

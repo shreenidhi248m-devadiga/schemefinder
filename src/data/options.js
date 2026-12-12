@@ -34,20 +34,20 @@ export const STATES_AND_UTS = [
 ]
 
 export const EDUCATION_LEVELS = [
-  { value: 'pre-matric', label: 'Pre-Matric (Classes 1–10)' },
-  { value: 'post-matric', label: 'Post-Matric (Classes 11–12)' },
-  { value: 'diploma', label: 'Diploma / ITI / Vocational' },
-  { value: 'undergraduate', label: 'Undergraduate (UG)' },
+  { value: 'pre-matric', label: 'School (Classes 1–10)' },
+  { value: 'post-matric', label: 'School (Classes 11–12)' },
+  { value: 'diploma', label: 'Diploma or ITI' },
+  { value: 'undergraduate', label: 'College (UG)' },
   { value: 'postgraduate', label: 'Postgraduate (PG)' },
-  { value: 'doctoral', label: 'Doctoral / Research' },
-  { value: 'general', label: 'Not Enrolled / General Citizen' },
+  { value: 'doctoral', label: 'Research or PhD' },
+  { value: 'general', label: 'Not studying / General public' },
 ]
 
 export const SCHEME_CATEGORIES = [
-  { value: 'scholarships', label: 'Scholarships & Education' },
-  { value: 'skills', label: 'Skill Development & Employment' },
-  { value: 'welfare', label: 'Financial Inclusion & Welfare' },
-  { value: 'agriculture', label: 'Agriculture & Rural Support' },
-  { value: 'healthcare', label: 'Healthcare & Insurance' },
-  { value: 'entrepreneurship', label: 'Entrepreneurship & MSME' },
+  { value: 'scholarships', label: 'Education and scholarships' },
+  { value: 'skills', label: 'Skills and jobs' },
+  { value: 'welfare', label: 'Financial help' },
+  { value: 'agriculture', label: 'Farming' },
+  { value: 'healthcare', label: 'Health care' },
+  { value: 'entrepreneurship', label: 'Small business' },
 ]

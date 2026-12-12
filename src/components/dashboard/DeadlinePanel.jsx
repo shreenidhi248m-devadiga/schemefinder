@@ -1,10 +1,4 @@
-import { Bookmark, CalendarClock, CheckCircle2, Clock, Eye, Lightbulb } from 'lucide-react'
-
-const APPLICATION_REMINDERS = [
-  'Verify eligibility rules directly on the official .gov.in portal before applying.',
-  'Ensure Aadhaar e-KYC and bank account DBT seeding are up to date.',
-  'Keep current income, residence, and academic certificates ready in PDF format.',
-]
+import { Bookmark, Clock, Eye } from 'lucide-react'
 
 export function DeadlinePanel({
   schemes = [],
@@ -20,42 +14,8 @@ export function DeadlinePanel({
     .map((id) => schemes.find((s) => s.id === id))
     .filter(Boolean)
 
-  const upcomingVerifiedDeadlines = savedSchemes.filter((s) => Boolean(s.verifiedDeadlineIso))
-
   return (
-    <aside className="space-y-5" aria-label="Deadlines and recent activity">
-      {/* Upcoming Verified Deadlines */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-navy-900">
-        <div className="flex items-center gap-2 text-sm font-bold text-navy-900 dark:text-white">
-          <CalendarClock className="h-4 w-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-          <h3>Upcoming Verified Deadlines</h3>
-        </div>
-
-        {upcomingVerifiedDeadlines.length === 0 ? (
-          <p className="mt-3 rounded-xl border border-slate-100 bg-slate-50/80 p-3 text-xs leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-navy-950/60 dark:text-slate-300">
-            No fixed upcoming cutoff dates among your saved schemes. Check each official portal
-            for active cycle announcements.
-          </p>
-        ) : (
-          <ul className="mt-3 space-y-2.5">
-            {upcomingVerifiedDeadlines.map((scheme) => (
-              <li key={scheme.id}>
-                <button
-                  type="button"
-                  onClick={() => onViewDetails(scheme)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition-colors hover:border-teal-400 dark:border-slate-800 dark:bg-navy-950/60"
-                >
-                  <p className="text-xs font-bold text-navy-900 dark:text-white">{scheme.name}</p>
-                  <p className="mt-1 text-[11px] font-semibold text-teal-700 dark:text-teal-400">
-                    Deadline: {scheme.lastDate}
-                  </p>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
+    <aside className="space-y-5" aria-label="Recent activity">
       {/* Recently Saved Opportunities */}
       <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-navy-900">
         <div className="flex items-center justify-between">
@@ -70,7 +30,7 @@ export function DeadlinePanel({
 
         {savedSchemes.length === 0 ? (
           <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-            No saved schemes yet. Bookmark any scheme card to revisit it quickly here.
+            No saved schemes yet. Save a scheme to find it here.
           </p>
         ) : (
           <ul className="mt-3 space-y-2">
@@ -101,7 +61,7 @@ export function DeadlinePanel({
 
         {recentSchemes.length === 0 ? (
           <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-            Open any scheme&rsquo;s details to build your recent viewing history.
+            Viewed schemes will show up here.
           </p>
         ) : (
           <ul className="mt-3 space-y-2">
@@ -118,25 +78,6 @@ export function DeadlinePanel({
             ))}
           </ul>
         )}
-      </div>
-
-      {/* Helpful Application Reminders */}
-      <div className="rounded-2xl border border-teal-200/70 bg-teal-50/50 p-5 dark:border-teal-500/20 dark:bg-teal-500/10">
-        <div className="flex items-center gap-2 text-sm font-bold text-navy-900 dark:text-white">
-          <Lightbulb className="h-4 w-4 text-teal-700 dark:text-teal-400" aria-hidden="true" />
-          <h3>Helpful Reminders</h3>
-        </div>
-        <ul className="mt-3 space-y-2 text-xs text-slate-700 dark:text-slate-300">
-          {APPLICATION_REMINDERS.map((tip) => (
-            <li key={tip} className="flex items-start gap-2">
-              <CheckCircle2
-                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400"
-                aria-hidden="true"
-              />
-              <span>{tip}</span>
-            </li>
-          ))}
-        </ul>
       </div>
     </aside>
   )

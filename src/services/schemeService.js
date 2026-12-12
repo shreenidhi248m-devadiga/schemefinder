@@ -24,7 +24,7 @@ export async function authenticateUser({ mode, payload }) {
   const contentType = response.headers.get('content-type') || ''
   if (!contentType.includes('application/json')) {
     throw new Error(
-      'Authentication server is unavailable in this environment. Configure VITE_API_BASE_URL to connect.'
+      'The sign-in service is not available right now. Please try again later.'
     )
   }
 
@@ -54,7 +54,7 @@ export async function fetchFeaturedSchemes(signal) {
   })
 
   if (!response.ok) {
-    throw new Error(`Unable to load featured schemes (HTTP ${response.status}).`)
+    throw new Error('Could not load schemes. Please try again.')
   }
 
   const payload = await response.json()
@@ -75,8 +75,7 @@ export async function searchEligibleSchemes({ state, educationLevel, category },
     return {
       connected: false,
       results: [],
-      message:
-        'Live scheme matching is not connected to a backend API in this environment yet. Connect your scheme-matching endpoint via VITE_API_BASE_URL to retrieve personalized database matches.',
+      message: 'Scheme matching is not set up yet. You can browse the schemes listed below.',
     }
   }
 
