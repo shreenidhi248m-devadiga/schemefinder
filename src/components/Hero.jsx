@@ -1,6 +1,4 @@
-import { Link } from 'react-router-dom'
 import {
-  ArrowRight,
   BadgeCheck,
   Landmark,
   ShieldCheck,
@@ -33,7 +31,7 @@ const PORTAL_REFERENCES = [
   'PM Mudra Yojana',
 ]
 
-export function Hero() {
+export function Hero({ children }) {
   const scrollToFeatured = (e) => {
     e.preventDefault()
     const el = document.getElementById('featured-schemes')
@@ -59,7 +57,7 @@ export function Hero() {
         aria-hidden="true"
       />
 
-      <div className="relative mx-auto max-w-6xl px-4 pt-16 pb-24 text-center sm:px-6 sm:pt-20 sm:pb-28 lg:px-8 lg:pt-24 lg:pb-32">
+      <div className="relative mx-auto max-w-6xl px-4 pt-16 text-center sm:px-6 sm:pt-20 lg:px-8 lg:pt-24">
         {/* Eyebrow Pill */}
         <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-white/95 px-4 py-1.5 text-xs font-semibold tracking-wide text-teal-800 shadow-xs backdrop-blur-xs dark:border-teal-500/30 dark:bg-navy-900/90 dark:text-teal-300">
           <span className="h-2 w-2 rounded-full bg-teal-500" aria-hidden="true" />
@@ -83,17 +81,6 @@ export function Hero() {
 
         {/* Primary & Secondary CTAs */}
         <div className="mt-9 flex flex-col justify-center gap-3.5 sm:flex-row sm:items-center">
-          <Link
-            to="/signup?redirect=eligibility"
-            className="group inline-flex items-center justify-center gap-2.5 rounded-xl bg-navy-900 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-navy-900/15 ring-1 ring-navy-900 transition-all hover:-translate-y-0.5 hover:bg-navy-800 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 dark:bg-teal-500 dark:text-navy-950 dark:shadow-teal-500/20 dark:ring-teal-400 dark:hover:bg-teal-400"
-          >
-            <span>Find My Schemes</span>
-            <ArrowRight
-              className="h-4 w-4 text-teal-400 transition-transform group-hover:translate-x-0.5 dark:text-navy-950"
-              aria-hidden="true"
-            />
-          </Link>
-
           <a
             href="#featured-schemes"
             onClick={scrollToFeatured}
@@ -102,9 +89,13 @@ export function Hero() {
             Explore Opportunities
           </a>
         </div>
+      </div>
 
+      {children}
+
+      <div className="relative mx-auto max-w-6xl px-4 pt-14 pb-24 text-center sm:px-6 sm:pb-28 lg:px-8 lg:pb-32">
         {/* Structured Trust Bar */}
-        <dl className="mx-auto mt-14 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-3">
+        <dl className="mx-auto grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-3">
           {TRUST_HIGHLIGHTS.map((item) => {
             const Icon = item.icon
             return (

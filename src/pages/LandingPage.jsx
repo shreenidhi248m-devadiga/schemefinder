@@ -27,8 +27,9 @@ export function LandingPage() {
 
   return (
     <main>
-      <Hero />
-      <EligibilitySearch onSelectScheme={setSelectedScheme} />
+      <Hero>
+        <EligibilitySearch onSelectScheme={setSelectedScheme} />
+      </Hero>
       <HowItWorks />
       <FeaturedOpportunities onSelectScheme={setSelectedScheme} />
       <KeyFeatures />

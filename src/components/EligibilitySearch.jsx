@@ -126,7 +126,7 @@ export function EligibilitySearch({ onSelectScheme }) {
   return (
     <section
       id="eligibility-search"
-      className="relative z-10 mx-auto -mt-14 max-w-7xl px-4 sm:px-6 lg:px-8"
+      className="relative z-10 mx-auto mt-12 max-w-7xl px-4 sm:px-6 lg:px-8"
       aria-labelledby="eligibility-search-heading"
     >
       <div className="relative overflow-hidden rounded-2xl border border-teal-200/70 bg-gradient-to-br from-[#EDF5FD] via-[#F8FBFF] to-[#E6FAF5] shadow-2xl shadow-navy-900/10 ring-1 ring-navy-900/5 dark:border-teal-500/25 dark:from-navy-900 dark:via-[#0D2342] dark:to-[#0B2E3C] dark:shadow-black/45 dark:ring-white/10">
