@@ -9,6 +9,7 @@ import {
   Lock,
   Mail,
   ShieldCheck,
+  Sparkles,
   User,
 } from 'lucide-react'
 import { isBackendConfigured } from '../services/schemeService'
@@ -21,7 +22,24 @@ export function AuthPage({ mode = 'login' }) {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const redirectTarget = searchParams.get('redirect')
-  const { pendingSearch, setAuthenticatedUser } = useAuth()
+  const { pendingSearch, setAuthenticatedUser, enterPreviewMode } = useAuth()
+
+  const handleAutofillPreview = () => {
+    setValues({
+      fullName: 'Demo Preview',
+      email: 'preview@schemefinder.local',
+      password: 'PreviewOnly123!',
+      state: 'Maharashtra',
+      educationLevel: 'undergraduate',
+    })
+    setErrors({})
+    setStatusMessage(null)
+    enterPreviewMode({
+      name: 'Demo Preview',
+      email: 'preview@schemefinder.local',
+    })
+    navigate(redirectTarget === 'eligibility' ? '/dashboard/find-schemes' : '/dashboard')
+  }
 
   useEffect(() => {
     window.scrollTo({ top: 0 })
@@ -107,9 +125,9 @@ export function AuthPage({ mode = 'login' }) {
       setAuthenticatedUser(userData?.user || { email: values.email.trim() })
 
       if (redirectTarget === 'eligibility') {
-        navigate('/#eligibility-search')
+        navigate('/dashboard/find-schemes')
       } else {
-        navigate('/')
+        navigate('/dashboard')
       }
     } catch (err) {
       setStatusMessage({
@@ -342,6 +360,21 @@ export function AuthPage({ mode = 'login' }) {
               )}
             </button>
           </form>
+
+          {/* Local Preview / Autofill Project Option */}
+          <div className="mt-4 rounded-xl border border-teal-200/80 bg-teal-50/60 p-3.5 text-center dark:border-teal-500/30 dark:bg-teal-500/10">
+            <button
+              type="button"
+              onClick={handleAutofillPreview}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-teal-800 shadow-2xs ring-1 ring-teal-200 transition-colors hover:bg-teal-50 dark:bg-navy-900 dark:text-teal-300 dark:ring-teal-500/40 dark:hover:bg-navy-800"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+              <span>Autofill &amp; Preview Dashboard (Local Demo Mode)</span>
+            </button>
+            <p className="mt-1.5 text-[11px] text-slate-600 dark:text-slate-400">
+              For UI inspection without a backend — does not create a real authenticated session.
+            </p>
+          </div>
 
           <div className="mt-3 flex flex-col items-center justify-center gap-3 border-t border-navy-100/80 pt-3 text-sm sm:flex-row dark:border-slate-700">
             {isSignup ? (

@@ -1,7 +1,21 @@
 import { useEffect } from 'react'
-import { CheckCircle2, ExternalLink, Info, X } from 'lucide-react'
+import {
+  Bookmark,
+  CheckCircle2,
+  ClipboardList,
+  ExternalLink,
+  FileText,
+  Info,
+  Scale,
+  X,
+} from 'lucide-react'
 
-export function SchemeDetailModal({ scheme, onClose }) {
+export function SchemeDetailModal({
+  scheme,
+  onClose,
+  isSaved = false,
+  onToggleSave,
+}) {
   useEffect(() => {
     if (!scheme) return
     const onKeyDown = (e) => {
@@ -22,7 +36,7 @@ export function SchemeDetailModal({ scheme, onClose }) {
       onClick={onClose}
     >
       <div
-        className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-navy-100 bg-navy-100 p-6 shadow-2xl sm:p-8 dark:border-slate-700 dark:bg-navy-900"
+        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl sm:p-8 dark:border-slate-700 dark:bg-navy-900"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -34,7 +48,8 @@ export function SchemeDetailModal({ scheme, onClose }) {
           <X className="h-5 w-5" />
         </button>
 
-        <div className="flex flex-wrap items-center gap-2 pr-8">
+        {/* Top Badges */}
+        <div className="flex flex-wrap items-center gap-2 pr-10">
           <span className="rounded-full bg-navy-50 px-3 py-1 text-xs font-semibold text-navy-800 dark:bg-navy-800 dark:text-teal-300">
             {scheme.category}
           </span>
@@ -44,8 +59,14 @@ export function SchemeDetailModal({ scheme, onClose }) {
               Verified {scheme.lastVerifiedAt}
             </span>
           )}
+          {scheme.benefitHighlight && (
+            <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700 dark:border-slate-700 dark:bg-navy-950 dark:text-teal-300">
+              {scheme.benefitHighlight}
+            </span>
+          )}
         </div>
 
+        {/* Title & Full Description */}
         <h2
           id="scheme-modal-title"
           className="mt-4 font-display text-2xl font-bold text-navy-900 dark:text-white"
@@ -59,7 +80,8 @@ export function SchemeDetailModal({ scheme, onClose }) {
           </p>
         )}
 
-        <div className="mt-5 rounded-xl border border-navy-100 bg-navy-100 p-4 dark:border-slate-700 dark:bg-navy-950/70">
+        {/* Quick Facts */}
+        <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50/90 p-4 dark:border-slate-700 dark:bg-navy-950/70">
           <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
             <li className="flex items-start gap-2">
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600 dark:bg-teal-400" aria-hidden="true" />
@@ -71,13 +93,22 @@ export function SchemeDetailModal({ scheme, onClose }) {
             <li className="flex items-start gap-2">
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600 dark:bg-teal-400" aria-hidden="true" />
               <span>
-                <strong className="font-semibold text-navy-900 dark:text-slate-100">When to apply:</strong>{' '}
+                <strong className="font-semibold text-navy-900 dark:text-slate-100">Application window:</strong>{' '}
                 {scheme.lastDate || 'Check the official website for current dates.'}
+              </span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600 dark:bg-teal-400" aria-hidden="true" />
+              <span>
+                <strong className="font-semibold text-navy-900 dark:text-slate-100">Official source:</strong>{' '}
+                {scheme.officialPortalName}
+                {scheme.lastVerifiedAt ? ` (Last verified ${scheme.lastVerifiedAt})` : ''}
               </span>
             </li>
           </ul>
         </div>
 
+        {/* Eligibility Requirements */}
         <div className="mt-5 rounded-xl border border-navy-800 bg-navy-900 p-4 shadow-sm sm:p-5 dark:border-slate-700 dark:bg-navy-800">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-teal-200">
             Eligibility Requirements
@@ -85,16 +116,70 @@ export function SchemeDetailModal({ scheme, onClose }) {
           <ul className="mt-2.5 space-y-2 text-sm text-slate-100">
             {scheme.keyRequirements.map((req, idx) => (
               <li key={idx} className="flex items-start gap-2">
-                <span
-                  className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-400"
-                  aria-hidden="true"
-                />
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-400" aria-hidden="true" />
                 <span>{req}</span>
               </li>
             ))}
           </ul>
         </div>
 
+        {/* Required Documents */}
+        {Array.isArray(scheme.requiredDocuments) && scheme.requiredDocuments.length > 0 && (
+          <div className="mt-5 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-700 dark:bg-navy-950/60">
+            <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-navy-900 dark:text-teal-300">
+              <FileText className="h-4 w-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+              <span>Required Documents</span>
+            </h3>
+            <ul className="mt-2.5 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+              {scheme.requiredDocuments.map((doc, idx) => (
+                <li key={idx} className="flex items-start gap-2">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600 dark:bg-teal-400" aria-hidden="true" />
+                  <span>{doc}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* Benefits & Limitations */}
+        {Array.isArray(scheme.benefitsAndLimitations) && scheme.benefitsAndLimitations.length > 0 && (
+          <div className="mt-5 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-700 dark:bg-navy-950/60">
+            <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-navy-900 dark:text-teal-300">
+              <Scale className="h-4 w-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+              <span>Benefits &amp; Limitations</span>
+            </h3>
+            <ul className="mt-2.5 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+              {scheme.benefitsAndLimitations.map((item, idx) => (
+                <li key={idx} className="flex items-start gap-2">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-navy-700 dark:bg-teal-400" aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* Application Steps */}
+        {Array.isArray(scheme.applicationSteps) && scheme.applicationSteps.length > 0 && (
+          <div className="mt-5 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-700 dark:bg-navy-950/60">
+            <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-navy-900 dark:text-teal-300">
+              <ClipboardList className="h-4 w-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+              <span>How to Apply</span>
+            </h3>
+            <ol className="mt-2.5 space-y-2 text-sm text-slate-600 dark:text-slate-300">
+              {scheme.applicationSteps.map((step, idx) => (
+                <li key={idx} className="flex items-start gap-2.5">
+                  <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-navy-900 text-[11px] font-bold text-teal-400 dark:bg-teal-500/20 dark:text-teal-300">
+                    {idx + 1}
+                  </span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+
+        {/* Transparency Note */}
         <div className="mt-6 flex items-start gap-3 rounded-xl border border-teal-200 border-l-4 border-l-teal-600 bg-teal-50 p-4 text-xs text-slate-700 dark:border-teal-500/30 dark:border-l-teal-400 dark:bg-teal-500/10 dark:text-slate-300">
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
           <div>
@@ -102,8 +187,8 @@ export function SchemeDetailModal({ scheme, onClose }) {
               Important before you apply
             </p>
             <p className="mt-1 leading-relaxed">
-              SchemeFinder AI is an independent guide. Confirm the latest rules, documents, and
-              deadlines on{' '}
+              SchemeFinder AI is an independent guide and does not guarantee approval. Confirm the
+              latest rules, documents, and deadlines on{' '}
               <span className="font-semibold text-navy-900 dark:text-white">
                 {scheme.officialPortalName}
               </span>{' '}
@@ -112,23 +197,46 @@ export function SchemeDetailModal({ scheme, onClose }) {
           </div>
         </div>
 
-        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-navy-800"
-          >
-            Close
-          </button>
-          <a
-            href={scheme.officialUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-700 dark:bg-teal-500 dark:text-navy-950 dark:hover:bg-teal-400"
-          >
-            <span>Visit {scheme.officialPortalName}</span>
-            <ExternalLink className="h-4 w-4" aria-hidden="true" />
-          </a>
+        {/* Actions */}
+        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            {onToggleSave && (
+              <button
+                type="button"
+                onClick={() => onToggleSave(scheme.id)}
+                className={`inline-flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors sm:w-auto ${
+                  isSaved
+                    ? 'border-teal-500 bg-teal-50 text-teal-800 dark:border-teal-400/50 dark:bg-teal-500/15 dark:text-teal-300'
+                    : 'border-slate-300 bg-white text-navy-900 hover:bg-slate-50 dark:border-slate-700 dark:bg-navy-950 dark:text-slate-100 dark:hover:bg-navy-800'
+                }`}
+              >
+                <Bookmark
+                  className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`}
+                  aria-hidden="true"
+                />
+                <span>{isSaved ? 'Saved Scheme' : 'Save Scheme'}</span>
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-col-reverse gap-3 sm:flex-row">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-navy-800"
+            >
+              Close
+            </button>
+            <a
+              href={scheme.officialUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-700 dark:bg-teal-500 dark:text-navy-950 dark:hover:bg-teal-400"
+            >
+              <span>Visit {scheme.officialPortalName}</span>
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </div>
     </div>

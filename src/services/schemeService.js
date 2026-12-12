@@ -2,8 +2,8 @@ import { VERIFIED_FEATURED_SCHEMES } from '../data/schemes'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/$/, '')
 
-export function isBackendConfigured() {
-  return Boolean(API_BASE_URL)
+export function getApiBaseUrl() {
+  return API_BASE_URL
 }
 
 /**

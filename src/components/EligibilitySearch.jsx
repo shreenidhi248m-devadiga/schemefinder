@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   AlertCircle,
   BookOpen,
@@ -18,6 +18,7 @@ import { SchemeCard } from './SchemeCard'
 import { AuthModal } from './AuthModal'
 
 export function EligibilitySearch({ onSelectScheme }) {
+  const navigate = useNavigate()
   const { isAuthenticated, pendingSearch, setPendingSearch, clearPendingSearch } = useAuth()
 
   const [formState, setFormState] = useState(() => ({
@@ -471,7 +472,7 @@ export function EligibilitySearch({ onSelectScheme }) {
         criteria={formState}
         onAuthSuccess={() => {
           setAuthModalOpen(false)
-          executeSearch(formState)
+          navigate('/dashboard/find-schemes')
         }}
       />
     </section>

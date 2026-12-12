@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Menu, Moon, Sun, X, ArrowRight } from 'lucide-react'
+import { Menu, Moon, Sun, X, ArrowRight, LayoutDashboard } from 'lucide-react'
 import { Logo } from './Logo'
 import { useTheme } from '../context/ThemeContext'
+import { useAuth } from '../context/AuthContext'
 
 const NAV_LINKS = [
   { label: 'Home', target: 'top' },
@@ -17,6 +18,7 @@ export function Navbar() {
   const location = useLocation()
   const navigate = useNavigate()
   const { theme, toggleTheme } = useTheme()
+  const { isAuthenticated } = useAuth()
   const isDark = theme === 'dark'
 
   useEffect(() => {
@@ -117,19 +119,31 @@ export function Navbar() {
             )}
           </button>
 
-          <Link
-            to="/login"
-            className="rounded-lg px-4 py-2 text-sm font-semibold text-navy-900 transition-colors hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-navy-800"
-          >
-            Login
-          </Link>
-          <Link
-            to="/signup"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-navy-900 px-4 py-2 text-sm font-semibold text-white shadow-xs transition-all hover:bg-navy-800 dark:bg-teal-500 dark:text-navy-950 dark:hover:bg-teal-400"
-          >
-            Get Started
-            <ArrowRight className="h-4 w-4 text-teal-400 dark:text-navy-950" aria-hidden="true" />
-          </Link>
+          {isAuthenticated ? (
+            <Link
+              to="/dashboard"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-navy-900 px-4 py-2 text-sm font-semibold text-white shadow-xs transition-all hover:bg-navy-800 dark:bg-teal-500 dark:text-navy-950 dark:hover:bg-teal-400"
+            >
+              <LayoutDashboard className="h-4 w-4 text-teal-400 dark:text-navy-950" aria-hidden="true" />
+              <span>Dashboard</span>
+            </Link>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="rounded-lg px-4 py-2 text-sm font-semibold text-navy-900 transition-colors hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-navy-800"
+              >
+                Login
+              </Link>
+              <Link
+                to="/signup"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-navy-900 px-4 py-2 text-sm font-semibold text-white shadow-xs transition-all hover:bg-navy-800 dark:bg-teal-500 dark:text-navy-950 dark:hover:bg-teal-400"
+              >
+                Get Started
+                <ArrowRight className="h-4 w-4 text-teal-400 dark:text-navy-950" aria-hidden="true" />
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Mobile Controls */}
@@ -181,19 +195,31 @@ export function Navbar() {
             ))}
           </ul>
           <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-100 pt-4 dark:border-slate-800">
-            <Link
-              to="/login"
-              className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-center text-sm font-semibold text-navy-900 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-navy-900"
-            >
-              Login
-            </Link>
-            <Link
-              to="/signup"
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-navy-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-800 dark:bg-teal-500 dark:text-navy-950 dark:hover:bg-teal-400"
-            >
-              Get Started
-              <ArrowRight className="h-4 w-4 text-teal-400 dark:text-navy-950" aria-hidden="true" />
-            </Link>
+            {isAuthenticated ? (
+              <Link
+                to="/dashboard"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-navy-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-800 dark:bg-teal-500 dark:text-navy-950 dark:hover:bg-teal-400"
+              >
+                <LayoutDashboard className="h-4 w-4 text-teal-400 dark:text-navy-950" aria-hidden="true" />
+                <span>Dashboard</span>
+              </Link>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-center text-sm font-semibold text-navy-900 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-navy-900"
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/signup"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-navy-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-800 dark:bg-teal-500 dark:text-navy-950 dark:hover:bg-teal-400"
+                >
+                  Get Started
+                  <ArrowRight className="h-4 w-4 text-teal-400 dark:text-navy-950" aria-hidden="true" />
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}
