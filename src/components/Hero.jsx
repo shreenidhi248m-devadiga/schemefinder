@@ -68,7 +68,7 @@ export function Hero({ children }) {
         {/* Hero Headline */}
         <h1 className="mx-auto mt-7 max-w-4xl font-display text-4xl font-extrabold tracking-[-0.03em] text-navy-900 sm:text-5xl lg:text-[3.75rem] lg:leading-[1.08] dark:text-white">
           Find the Right Government Schemes.{' '}
-          <span className="bg-gradient-to-r from-teal-600 to-teal-500 bg-clip-text text-transparent dark:from-teal-400 dark:to-teal-300">
+          <span className="bg-gradient-to-r from-teal-600 to-teal-500 bg-clip-text text-transparent [-webkit-background-clip:text] [-webkit-text-fill-color:transparent] dark:from-teal-400 dark:to-teal-300">
             Unlock Your Opportunities.
           </span>
         </h1>

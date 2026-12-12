@@ -53,7 +53,7 @@ export const VERIFIED_FEATURED_SCHEMES = [
     lastDate: 'Applications are open year-round',
     lastVerifiedAt: 'Dec 2026',
     officialPortalName: 'National Health Authority (PM-JAY)',
-    officialUrl: 'https://pmjay.gov.in/',
+    officialUrl: 'https://beneficiary.nha.gov.in/',
   },
   {
     id: 'pm-mudra-yojana',
