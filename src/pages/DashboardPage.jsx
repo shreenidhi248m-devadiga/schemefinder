@@ -9,12 +9,9 @@ import {
   Compass,
   GraduationCap,
   RefreshCw,
-  Settings as SettingsIcon,
-  Shield,
   SlidersHorizontal,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import { useTheme } from '../context/ThemeContext'
 import {
   deleteTrackedApplication,
   loadDashboardWorkspace,
@@ -34,6 +31,7 @@ import {
 import { ApplicationTracker } from '../components/dashboard/ApplicationTracker'
 import { DeadlinePanel } from '../components/dashboard/DeadlinePanel'
 import { FeedbackForm } from '../components/dashboard/FeedbackForm'
+import { AccountSettings } from '../components/dashboard/AccountSettings'
 import { LoadingSkeleton } from '../components/dashboard/LoadingSkeleton'
 import { EmptyState } from '../components/dashboard/EmptyState'
 import { SchemeDetailModal } from '../components/SchemeDetailModal'
@@ -88,7 +86,6 @@ export function DashboardPage() {
 
   const { user, authLoading, isAuthenticated, pendingSearch, clearPendingSearch, logout } =
     useAuth()
-  const { theme, toggleTheme } = useTheme()
 
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -663,72 +660,14 @@ export function DashboardPage() {
 
           {/* SETTINGS TAB */}
           {activeTab === 'settings' && (
-            <section
-              className="mx-auto max-w-2xl space-y-6 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-8 dark:border-slate-800 dark:bg-navy-900"
-              aria-labelledby="settings-heading"
-            >
-              <div className="flex items-start gap-3 border-b border-slate-100 pb-5 dark:border-slate-800">
-                <span
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-navy-900 text-teal-400 dark:bg-teal-500/15 dark:text-teal-300"
-                  aria-hidden="true"
-                >
-                  <SettingsIcon className="h-5 w-5" />
-                </span>
-                <div>
-                  <h2
-                    id="settings-heading"
-                    className="font-display text-lg font-bold text-navy-900 dark:text-white"
-                  >
-                    Account Settings
-                  </h2>
-                  <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
-                    Change your theme and account settings.
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                <div className="flex items-center justify-between rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-                  <div>
-                    <p className="text-sm font-semibold text-navy-900 dark:text-white">
-                      Theme
-                    </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Current theme: {theme === 'dark' ? 'Dark Mode' : 'Light Mode'}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={toggleTheme}
-                    className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-navy-900 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-navy-800"
-                  >
-                    Switch to {theme === 'dark' ? 'Light' : 'Dark'}
-                  </button>
-                </div>
-
-                <div className="flex items-start gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-                  <Shield className="mt-0.5 h-5 w-5 shrink-0 text-teal-600 dark:text-teal-400" />
-                  <div className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                    <p className="text-sm font-semibold text-navy-900 dark:text-white">
-                      Account Security
-                    </p>
-                    <p className="mt-1">
-                      Your password is not saved with your profile or dashboard data.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex justify-end border-t border-slate-100 pt-4 dark:border-slate-800">
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="rounded-xl bg-rose-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-rose-700"
-                  >
-                    Log Out
-                  </button>
-                </div>
-              </div>
-            </section>
+            <AccountSettings
+              user={user}
+              completionPercent={completionPercent}
+              savedCount={savedIds.length}
+              trackedCount={trackedApps.length}
+              onEditProfile={() => handleSelectTab('profile')}
+              onLogout={handleLogout}
+            />
           )}
         </div>
       )}
