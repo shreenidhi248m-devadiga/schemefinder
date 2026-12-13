@@ -130,57 +130,41 @@ export function EligibilitySearch({ onSelectScheme }) {
       className="relative z-10 mx-auto mt-12 max-w-7xl px-4 sm:px-6 lg:px-8"
       aria-labelledby="eligibility-search-heading"
     >
-      <div className="relative overflow-hidden rounded-2xl border border-teal-200/70 bg-gradient-to-br from-[#EDF5FD] via-[#F8FBFF] to-[#E6FAF5] shadow-2xl shadow-navy-900/10 ring-1 ring-navy-900/5 dark:border-teal-500/25 dark:from-navy-900 dark:via-[#0D2342] dark:to-[#0B2E3C] dark:shadow-black/45 dark:ring-white/10">
-        {/* Soft Ambient Corner Shading */}
-        <div
-          className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-teal-400/20 blur-3xl dark:bg-teal-500/15"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-navy-700/10 blur-3xl dark:bg-navy-700/30"
-          aria-hidden="true"
-        />
-
-        {/* Top Navy-Teal Architectural Accent Strip */}
-        <div
-          className="relative h-1.5 w-full bg-gradient-to-r from-navy-900 via-teal-500 to-navy-900 dark:from-teal-500 dark:via-teal-300 dark:to-navy-700"
-          aria-hidden="true"
-        />
-
-        {/* Shaded Header Band */}
-        <div className="relative flex flex-col justify-between gap-4 border-b border-navy-900/10 bg-white/50 px-6 py-5 backdrop-blur-xs sm:flex-row sm:items-center sm:px-8 lg:px-9 dark:border-slate-700/60 dark:bg-white/[0.03]">
-          <div className="flex items-start gap-3.5">
+      <div className="relative overflow-hidden rounded-2xl border border-teal-300/70 bg-gradient-to-br from-[#E1ECF8] via-[#EEF4FB] to-[#D8F3ED] p-4 shadow-xl shadow-navy-900/10 ring-1 ring-navy-900/5 sm:p-6 dark:border-teal-500/25 dark:from-navy-900 dark:via-[#0D2342] dark:to-[#0B2E3C] dark:shadow-black/30 dark:ring-white/10">
+        {/* Shaded Header Band matching Login Page */}
+        <div className="relative flex flex-col justify-between gap-4 overflow-hidden rounded-2xl bg-gradient-to-br from-navy-900 via-navy-800 to-teal-700 px-5 py-4 text-white shadow-lg shadow-navy-900/15 sm:flex-row sm:items-center sm:px-6 dark:from-navy-800 dark:via-navy-800 dark:to-teal-800">
+          <div className="flex items-center gap-3.5">
             <span
-              className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-navy-900 to-teal-700 text-teal-300 shadow-sm sm:inline-flex dark:from-teal-500/25 dark:to-teal-500/10 dark:text-teal-300 dark:ring-1 dark:ring-teal-400/30"
+              className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20 sm:inline-flex"
               aria-hidden="true"
             >
-              <SlidersHorizontal className="h-5 w-5" />
+              <SlidersHorizontal className="h-5 w-5 text-teal-300" />
             </span>
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-teal-200">
                 Check for Schemes
               </span>
               <h2
                 id="eligibility-search-heading"
-                className="mt-0.5 font-display text-xl font-bold text-navy-900 sm:text-2xl dark:text-white"
+                className="mt-0.5 font-display text-xl font-bold tracking-tight text-white sm:text-2xl"
               >
                 Find Schemes for You
               </h2>
             </div>
           </div>
-          <span className="inline-flex w-fit items-center rounded-full border border-teal-200/80 bg-white/85 px-3 py-1 text-xs font-semibold text-navy-800 shadow-2xs dark:border-slate-700 dark:bg-navy-950/80 dark:text-slate-200">
+          <span className="inline-flex w-fit items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-teal-100">
             Fill all 3 fields
           </span>
         </div>
 
-        <div className="relative p-6 sm:p-8 lg:p-9">
+        <div className="relative pt-6">
           <form onSubmit={handleSubmit} noValidate>
             <div className="grid grid-cols-1 gap-5 md:grid-cols-12 md:items-start">
               {/* State Selection */}
               <div className="md:col-span-3">
                 <label
                   htmlFor="eligibility-state"
-                  className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200"
+                  className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-navy-900 dark:text-slate-200"
                 >
                   <MapPin className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
                   <span>State</span>
@@ -230,7 +214,7 @@ export function EligibilitySearch({ onSelectScheme }) {
               <div className="md:col-span-3">
                 <label
                   htmlFor="eligibility-education"
-                  className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200"
+                  className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-navy-900 dark:text-slate-200"
                 >
                   <BookOpen className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
                   <span>Education Level</span>
@@ -280,7 +264,7 @@ export function EligibilitySearch({ onSelectScheme }) {
               <div className="md:col-span-3">
                 <label
                   htmlFor="eligibility-category"
-                  className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200"
+                  className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-navy-900 dark:text-slate-200"
                 >
                   <Layers className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
                   <span>Scheme type</span>

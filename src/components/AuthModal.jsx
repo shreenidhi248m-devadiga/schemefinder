@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AlertCircle, Info, Loader2, Lock, Mail, ShieldCheck, Sparkles, User, X } from 'lucide-react'
 import { authenticateUser } from '../services/schemeService'
 import { useAuth } from '../context/AuthContext'
@@ -50,11 +51,16 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
 
   useEffect(() => {
     if (!open) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     const onKeyDown = (e) => {
       if (e.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', onKeyDown)
+    }
   }, [open, onClose])
 
   if (!open) return null
@@ -111,9 +117,9 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
   const inputBase =
     'block w-full rounded-xl border bg-slate-50/70 py-2.5 pr-3.5 pl-10 text-sm text-navy-900 focus:bg-white focus:outline-none focus:ring-2 dark:bg-navy-950/80 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-navy-950'
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-navy-950/70 p-3 backdrop-blur-md sm:p-4"
+      className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-navy-950/70 p-3 backdrop-blur-md sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
@@ -383,6 +389,7 @@ export function AuthModal({ open, onClose, onAuthSuccess }) {
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }
