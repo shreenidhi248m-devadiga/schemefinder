@@ -1,10 +1,9 @@
 import { useEffect, useState, useRef } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import {
   AlertCircle,
   BookOpen,
   ChevronDown,
-  Info,
   Layers,
   Loader2,
   MapPin,
@@ -96,6 +95,11 @@ export function EligibilitySearch({ onSelectScheme }) {
       }
     } catch (err) {
       if (err.name === 'AbortError') return
+      if (err.status === 401) {
+        setPendingSearch(criteria)
+        setAuthModalOpen(true)
+        return
+      }
       setSearchStatus({
         type: 'error',
         message:
@@ -110,13 +114,16 @@ export function EligibilitySearch({ onSelectScheme }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!validate()) return
 
     if (!isAuthenticated) {
-      setPendingSearch(formState)
+      if (formState.state || formState.educationLevel || formState.category) {
+        setPendingSearch(formState)
+      }
       setAuthModalOpen(true)
       return
     }
+
+    if (!validate()) return
 
     await executeSearch(formState)
   }
@@ -181,11 +188,10 @@ export function EligibilitySearch({ onSelectScheme }) {
                     aria-required="true"
                     aria-invalid={Boolean(errors.state)}
                     aria-describedby={errors.state ? 'state-error' : undefined}
-                    className={`${selectBase} ${
-                      errors.state
-                        ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200 dark:border-rose-500 dark:focus:ring-rose-500/20'
-                        : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20 dark:border-slate-700 dark:focus:border-teal-400'
-                    }`}
+                    className={`${selectBase} ${errors.state
+                      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200 dark:border-rose-500 dark:focus:ring-rose-500/20'
+                      : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20 dark:border-slate-700 dark:focus:border-teal-400'
+                      }`}
                   >
                     <option value="">Choose your state</option>
                     {STATES_AND_UTS.map((stateName) => (
@@ -231,11 +237,10 @@ export function EligibilitySearch({ onSelectScheme }) {
                     aria-required="true"
                     aria-invalid={Boolean(errors.educationLevel)}
                     aria-describedby={errors.educationLevel ? 'education-error' : undefined}
-                    className={`${selectBase} ${
-                      errors.educationLevel
-                        ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200 dark:border-rose-500 dark:focus:ring-rose-500/20'
-                        : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20 dark:border-slate-700 dark:focus:border-teal-400'
-                    }`}
+                    className={`${selectBase} ${errors.educationLevel
+                      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200 dark:border-rose-500 dark:focus:ring-rose-500/20'
+                      : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20 dark:border-slate-700 dark:focus:border-teal-400'
+                      }`}
                   >
                     <option value="">Choose your level</option>
                     {EDUCATION_LEVELS.map((level) => (
@@ -281,11 +286,10 @@ export function EligibilitySearch({ onSelectScheme }) {
                     aria-required="true"
                     aria-invalid={Boolean(errors.category)}
                     aria-describedby={errors.category ? 'category-error' : undefined}
-                    className={`${selectBase} ${
-                      errors.category
-                        ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200 dark:border-rose-500 dark:focus:ring-rose-500/20'
-                        : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20 dark:border-slate-700 dark:focus:border-teal-400'
-                    }`}
+                    className={`${selectBase} ${errors.category
+                      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200 dark:border-rose-500 dark:focus:ring-rose-500/20'
+                      : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20 dark:border-slate-700 dark:focus:border-teal-400'
+                      }`}
                   >
                     <option value="">Choose a type</option>
                     {SCHEME_CATEGORIES.map((cat) => (
@@ -344,11 +348,10 @@ export function EligibilitySearch({ onSelectScheme }) {
                     key={cat.value}
                     type="button"
                     onClick={() => handleChange('category', cat.value)}
-                    className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-all ${
-                      active
-                        ? 'bg-gradient-to-r from-navy-900 to-teal-700 text-white shadow-xs dark:from-teal-500 dark:to-teal-400 dark:text-navy-950'
-                        : 'bg-white/90 text-navy-800 ring-1 ring-slate-200/90 hover:bg-teal-50 hover:text-teal-800 hover:ring-teal-300 dark:bg-navy-950/80 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-navy-800 dark:hover:ring-teal-500/40'
-                    }`}
+                    className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-all ${active
+                      ? 'bg-gradient-to-r from-navy-900 to-teal-700 text-white shadow-xs dark:from-teal-500 dark:to-teal-400 dark:text-navy-950'
+                      : 'bg-white/90 text-navy-800 ring-1 ring-slate-200/90 hover:bg-teal-50 hover:text-teal-800 hover:ring-teal-300 dark:bg-navy-950/80 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-navy-800 dark:hover:ring-teal-500/40'
+                      }`}
                   >
                     {cat.label}
                   </button>
@@ -357,49 +360,7 @@ export function EligibilitySearch({ onSelectScheme }) {
             </div>
           </form>
 
-          {/* Search Output / Honest Status Area */}
-          {searchStatus?.type === 'disconnected' && (
-            <div
-              role="status"
-              className="mt-6 rounded-xl border border-navy-100 bg-navy-50/70 p-4 sm:p-5 dark:border-slate-700 dark:bg-navy-950/80"
-            >
-              <div className="flex items-start gap-3">
-                <Info className="mt-0.5 h-5 w-5 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
-                <div className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
-                  <p className="font-semibold text-navy-900 dark:text-white">
-                    Scheme matching is not set up yet
-                  </p>
-                  <p>{searchStatus.message}</p>
-                  <p className="text-xs text-slate-600 dark:text-slate-400">
-                    Your choices: <span className="font-medium">{formState.state}</span> ·{' '}
-                    <span className="font-medium">
-                      {EDUCATION_LEVELS.find((l) => l.value === formState.educationLevel)?.label}
-                    </span>{' '}
-                    ·{' '}
-                    <span className="font-medium">
-                      {SCHEME_CATEGORIES.find((c) => c.value === formState.category)?.label}
-                    </span>
-                    . We do not show unverified matches.
-                  </p>
-                  <div className="flex flex-wrap items-center gap-3 pt-1">
-                    <a
-                      href="#featured-schemes"
-                      className="text-xs font-semibold text-teal-700 underline underline-offset-4 hover:text-teal-800 dark:text-teal-400 dark:hover:text-teal-300"
-                    >
-                      Browse Schemes
-                    </a>
-                    <Link
-                      to="/signup?redirect=eligibility"
-                      className="text-xs font-semibold text-navy-900 underline underline-offset-4 hover:text-navy-700 dark:text-slate-200 dark:hover:text-white"
-                    >
-                      Create an Account
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
+          {/* Search Output / Error / Results */}
           {searchStatus?.type === 'error' && (
             <div
               role="alert"
@@ -452,6 +413,7 @@ export function EligibilitySearch({ onSelectScheme }) {
 
       <AuthModal
         open={authModalOpen}
+        initialMode="login"
         onClose={() => setAuthModalOpen(false)}
         criteria={formState}
         onAuthSuccess={() => {

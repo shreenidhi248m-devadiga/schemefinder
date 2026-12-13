@@ -10,7 +10,7 @@ const NORTH_EASTERN_STATES = [
   'Tripura',
 ]
 
-const NSP_LIST_URL = 'https://scholarships.gov.in/All-Scholarships'
+const NSP_LIST_URL = 'https://scholarships.gov.in/'
 
 const NSP_SCHOLARSHIP_LIST = [
   {

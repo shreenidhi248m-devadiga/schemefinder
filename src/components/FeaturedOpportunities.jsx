@@ -131,7 +131,7 @@ export function FeaturedOpportunities({ onSelectScheme, onOfficialLinkClick }) {
               </div>
               <div className="mt-4 flex flex-wrap gap-3 sm:mt-0">
                 <a
-                  href="https://www.myscheme.gov.in/search/ministry/all-ministries"
+                  href="https://www.myscheme.gov.in/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-navy-900 transition-colors hover:border-teal-500 hover:text-teal-700 dark:border-slate-700 dark:text-slate-100 dark:hover:border-teal-400 dark:hover:text-teal-300"
@@ -140,7 +140,7 @@ export function FeaturedOpportunities({ onSelectScheme, onOfficialLinkClick }) {
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
                 <a
-                  href="https://scholarships.gov.in/All-Scholarships"
+                  href="https://scholarships.gov.in/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-navy-900 transition-colors hover:border-teal-500 hover:text-teal-700 dark:border-slate-700 dark:text-slate-100 dark:hover:border-teal-400 dark:hover:text-teal-300"

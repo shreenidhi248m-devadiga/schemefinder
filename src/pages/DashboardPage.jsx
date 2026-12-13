@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import {
   AlertCircle,
@@ -63,7 +63,7 @@ const VALID_TABS = new Set([
 const SCHEME_TYPE_KEYWORDS = {
   scholarships: ['scholarship'],
   skills: ['skills & jobs'],
-  welfare: ['financial assistance', 'women & child welfare', 'women & children'],
+  welfare: ['financial assistance', 'women & child welfare', 'women & children', 'financial services'],
   agriculture: ['agriculture'],
   healthcare: ['healthcare'],
   entrepreneurship: ['small business'],
@@ -111,24 +111,30 @@ export function DashboardPage() {
   const [appliedSearchCriteria, setAppliedSearchCriteria] = useState(null)
   const [selectedScheme, setSelectedScheme] = useState(null)
   const [actionMessage, setActionMessage] = useState('')
+  const pendingSearchRef = useRef(pendingSearch)
+  pendingSearchRef.current = pendingSearch
 
   const fetchWorkspace = useCallback(async (signal) => {
     setLoading(true)
     setLoadError('')
     try {
+      const pending = pendingSearchRef.current
       const data = await loadDashboardWorkspace(signal)
       setSchemes(data.schemes)
       setProfile((prev) => ({
         ...data.profile,
-        state: data.profile.state || pendingSearch?.state || prev.state,
+        state: pending?.state || data.profile.state || prev.state,
         educationLevel:
-          data.profile.educationLevel || pendingSearch?.educationLevel || prev.educationLevel,
+          pending?.educationLevel || data.profile.educationLevel || prev.educationLevel,
       }))
+      if (pending && (pending.state || pending.educationLevel || pending.category)) {
+        setAppliedSearchCriteria(pending)
+      }
       setSavedIds(data.savedIds)
       setTrackedApps(data.trackedApps)
       setRecentlyViewedIds(data.recentlyViewedIds)
       setNotifications(data.notifications)
-      if (pendingSearch) {
+      if (pending) {
         clearPendingSearch()
       }
     } catch (err) {
@@ -138,7 +144,7 @@ export function DashboardPage() {
     } finally {
       setLoading(false)
     }
-  }, [pendingSearch, clearPendingSearch])
+  }, [clearPendingSearch])
 
   useEffect(() => {
     if (!isAuthenticated) return

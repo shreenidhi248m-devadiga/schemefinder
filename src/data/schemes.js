@@ -1,4 +1,4 @@
-import { VERIFIED_NSP_SCHOLARSHIPS } from './nspScholarships'
+import { VERIFIED_NSP_SCHOLARSHIPS } from './nspScholarships.js'
 
 // Verified central government schemes sourced from official portals (December 2026).
 // Deadlines reflect ongoing rolling enrollment or official portal academic cycles.
@@ -73,7 +73,7 @@ const VERIFIED_CENTRAL_SCHEMES = [
     verifiedDeadlineIso: null,
     lastVerifiedAt: 'Dec 2026',
     officialPortalName: 'INSPIRE - Department of Science and Technology',
-    officialUrl: 'https://online-inspire.gov.in/',
+    officialUrl: 'https://www.online-inspire.gov.in/',
   },
   {
     id: 'inspire-fellowship',
@@ -106,7 +106,7 @@ const VERIFIED_CENTRAL_SCHEMES = [
     verifiedDeadlineIso: null,
     lastVerifiedAt: 'Dec 2026',
     officialPortalName: 'INSPIRE - Department of Science and Technology',
-    officialUrl: 'https://online-inspire.gov.in/',
+    officialUrl: 'https://www.online-inspire.gov.in/',
   },
   {
     id: 'st-pre-matric-scholarship',
@@ -139,7 +139,7 @@ const VERIFIED_CENTRAL_SCHEMES = [
     verifiedDeadlineIso: null,
     lastVerifiedAt: 'Dec 2026',
     officialPortalName: 'Ministry of Tribal Affairs - Scholarship & DBT',
-    officialUrl: 'https://tribal.nic.in/Scholarship.aspx',
+    officialUrl: 'https://tribal.nic.in/',
   },
   {
     id: 'st-post-matric-scholarship',
@@ -172,7 +172,7 @@ const VERIFIED_CENTRAL_SCHEMES = [
     verifiedDeadlineIso: null,
     lastVerifiedAt: 'Dec 2026',
     officialPortalName: 'Ministry of Tribal Affairs - Scholarship & DBT',
-    officialUrl: 'https://tribal.nic.in/Scholarship.aspx',
+    officialUrl: 'https://tribal.nic.in/',
   },
   {
     id: 'st-national-overseas-scholarship',
@@ -239,7 +239,7 @@ const VERIFIED_CENTRAL_SCHEMES = [
     verifiedDeadlineIso: null,
     lastVerifiedAt: 'Dec 2026',
     officialPortalName: 'Reliance Foundation Scholarships',
-    officialUrl: 'https://www.reliancefoundation.org/what-we-do/education/reliance-foundation-scholarships',
+    officialUrl: 'https://www.scholarships.reliancefoundation.org/',
   },
   {
     id: 'reliance-foundation-postgraduate-scholarship',
@@ -273,7 +273,7 @@ const VERIFIED_CENTRAL_SCHEMES = [
     verifiedDeadlineIso: null,
     lastVerifiedAt: 'Dec 2026',
     officialPortalName: 'Reliance Foundation Scholarships',
-    officialUrl: 'https://www.reliancefoundation.org/what-we-do/education/reliance-foundation-scholarships',
+    officialUrl: 'https://www.scholarships.reliancefoundation.org/',
   },
   {
     id: 'aditya-birla-scholarship',
@@ -307,7 +307,7 @@ const VERIFIED_CENTRAL_SCHEMES = [
     verifiedDeadlineIso: null,
     lastVerifiedAt: 'Dec 2026',
     officialPortalName: 'Aditya Birla Scholarships',
-    officialUrl: 'https://www.adityabirlascholars.net/the-scholarship/eligibility-application-process/',
+    officialUrl: 'https://www.adityabirlascholars.net/',
   },
   {
     id: 'pm-kisan-samman-nidhi',

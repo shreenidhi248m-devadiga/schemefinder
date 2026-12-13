@@ -1,6 +1,43 @@
-import { VERIFIED_FEATURED_SCHEMES } from '../data/schemes'
+import { VERIFIED_FEATURED_SCHEMES, VERIFIED_SCHEMES } from '../data/schemes'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/$/, '')
+
+const CATEGORY_MATCH_KEYWORDS = {
+  scholarships: ['scholarship', 'education'],
+  skills: ['skills & jobs', 'skill development', 'employment'],
+  welfare: ['financial assistance', 'women & child welfare', 'women & children', 'financial services'],
+  agriculture: ['agriculture'],
+  healthcare: ['healthcare'],
+  entrepreneurship: ['small business', 'entrepreneurship'],
+}
+
+export function filterVerifiedSchemes({ state, educationLevel, category }) {
+  const keywords = CATEGORY_MATCH_KEYWORDS[category] || []
+
+  return VERIFIED_SCHEMES.filter((scheme) => {
+    const matchesState =
+      !state ||
+      state === 'All India / Central Schemes' ||
+      !Array.isArray(scheme.states) ||
+      scheme.states.includes('All India / Central Schemes') ||
+      scheme.states.includes(state)
+
+    const matchesEdu =
+      !educationLevel ||
+      !Array.isArray(scheme.educationLevels) ||
+      scheme.educationLevels.includes(educationLevel)
+
+    const searchable = [scheme.category, ...(scheme.filterTags || [])]
+      .filter(Boolean)
+      .map((val) => val.toLowerCase())
+
+    const matchesCategory =
+      keywords.length === 0 ||
+      keywords.some((kw) => searchable.some((val) => val.includes(kw)))
+
+    return matchesState && matchesEdu && matchesCategory
+  })
+}
 
 export function getApiBaseUrl() {
   return API_BASE_URL
@@ -67,18 +104,10 @@ export async function fetchFeaturedSchemes(signal) {
 }
 
 /**
- * Queries the real backend eligibility-matching endpoint when configured.
- * Never returns fabricated search results when disconnected.
+ * Queries the backend eligibility-matching endpoint and falls back to
+ * verified static records if no external matching endpoint is mounted.
  */
 export async function searchEligibleSchemes({ state, educationLevel, category }, signal) {
-  if (!API_BASE_URL) {
-    return {
-      connected: false,
-      results: [],
-      message: 'Scheme matching is not set up yet. You can browse the schemes listed below.',
-    }
-  }
-
   const params = new URLSearchParams({
     state,
     educationLevel,
@@ -87,15 +116,31 @@ export async function searchEligibleSchemes({ state, educationLevel, category },
 
   const response = await fetch(`${API_BASE_URL}/api/schemes/match?${params.toString()}`, {
     method: 'GET',
+    credentials: 'include',
     headers: { Accept: 'application/json' },
     signal,
   })
 
-  if (!response.ok) {
-    throw new Error(`Scheme matching request failed (HTTP ${response.status}).`)
+  if (response.status === 401) {
+    const err = new Error('Authentication required.')
+    err.status = 401
+    throw err
+  }
+
+  const contentType = response.headers.get('content-type') || ''
+  if (!contentType.includes('application/json')) {
+    return {
+      connected: true,
+      results: filterVerifiedSchemes({ state, educationLevel, category }),
+      message: '',
+    }
   }
 
   const payload = await response.json()
+  if (!response.ok) {
+    throw new Error(payload?.message || `Scheme matching request failed (HTTP ${response.status}).`)
+  }
+
   return {
     connected: true,
     results: Array.isArray(payload) ? payload : payload?.schemes || [],

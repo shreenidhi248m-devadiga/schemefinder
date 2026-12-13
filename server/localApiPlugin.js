@@ -1,6 +1,16 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
+import { VERIFIED_SCHEMES } from '../src/data/schemes.js'
+
+const CATEGORY_MATCH_TAGS = {
+  scholarships: ['Scholarship', 'Education', 'Scholarships'],
+  skills: ['Skills & Jobs', 'Skill Development', 'Employment'],
+  welfare: ['Financial Assistance', 'Women & Child Welfare', 'Women & Children', 'Financial Services'],
+  agriculture: ['Agriculture'],
+  healthcare: ['Healthcare'],
+  entrepreneurship: ['Small Business', 'Entrepreneurship'],
+}
 
 const COOKIE_NAME = 'sf_session'
 const DATA_DIR = path.resolve(process.cwd(), '.data')
@@ -301,6 +311,36 @@ function attachApiMiddleware(server) {
       // Protected endpoints below
       if (!currentUser) {
         return sendJson(res, 401, { message: 'Authentication required.' })
+      }
+
+      if (reqUrl.pathname === '/api/schemes/match' && req.method === 'GET') {
+        const stateParam = reqUrl.searchParams.get('state') || ''
+        const eduParam = reqUrl.searchParams.get('educationLevel') || ''
+        const catParam = reqUrl.searchParams.get('category') || ''
+        const allowedTags = CATEGORY_MATCH_TAGS[catParam] || []
+
+        const matched = VERIFIED_SCHEMES.filter((scheme) => {
+          const matchesState =
+            !stateParam ||
+            stateParam === 'All India / Central Schemes' ||
+            !Array.isArray(scheme.states) ||
+            scheme.states.includes('All India / Central Schemes') ||
+            scheme.states.includes(stateParam)
+          const matchesEdu =
+            !eduParam ||
+            !Array.isArray(scheme.educationLevels) ||
+            scheme.educationLevels.includes(eduParam)
+          const matchesCat =
+            allowedTags.length === 0 ||
+            allowedTags.some(
+              (tag) =>
+                scheme.category.toLowerCase().includes(tag.toLowerCase()) ||
+                scheme.filterTags?.includes(tag)
+            )
+          return matchesState && matchesEdu && matchesCat
+        })
+
+        return sendJson(res, 200, { schemes: matched })
       }
 
       const workspace = ensureUserWorkspace(db, currentUser.id)
