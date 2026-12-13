@@ -3,7 +3,7 @@ import { AlertCircle, ExternalLink, Loader2 } from 'lucide-react'
 import { fetchFeaturedSchemes } from '../services/schemeService'
 import { SchemeCard } from './SchemeCard'
 
-export function FeaturedOpportunities({ onSelectScheme }) {
+export function FeaturedOpportunities({ onSelectScheme, onOfficialLinkClick }) {
   const [schemes, setSchemes] = useState([])
   const [activeCategory, setActiveCategory] = useState('All')
   const [loading, setLoading] = useState(true)
@@ -115,6 +115,7 @@ export function FeaturedOpportunities({ onSelectScheme }) {
                   key={scheme.id}
                   scheme={scheme}
                   onViewDetails={onSelectScheme}
+                  onOfficialLinkClick={onOfficialLinkClick}
                 />
               ))}
             </div>

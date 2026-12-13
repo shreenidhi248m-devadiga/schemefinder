@@ -1,27 +1,4 @@
-import {
-  BadgeCheck,
-  Landmark,
-  ShieldCheck,
-  SlidersHorizontal,
-} from 'lucide-react'
-
-const TRUST_HIGHLIGHTS = [
-  {
-    label: 'Official links',
-    value: 'Government websites',
-    icon: Landmark,
-  },
-  {
-    label: 'Your details',
-    value: 'State and education',
-    icon: SlidersHorizontal,
-  },
-  {
-    label: 'Clear information',
-    value: 'Checked scheme details',
-    icon: BadgeCheck,
-  },
-]
+import { ShieldCheck } from 'lucide-react'
 
 const PORTAL_REFERENCES = [
   'National Scholarship Portal',
@@ -92,37 +69,9 @@ export function Hero({ children }) {
 
       {children}
 
-      <div className="relative mx-auto max-w-6xl px-4 pt-14 pb-24 text-center sm:px-6 sm:pb-28 lg:px-8 lg:pb-32">
-        {/* Structured Trust Bar */}
-        <dl className="mx-auto grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-3">
-          {TRUST_HIGHLIGHTS.map((item) => {
-            const Icon = item.icon
-            return (
-              <div
-                key={item.label}
-                className="flex items-center gap-3.5 rounded-2xl border border-slate-200/90 bg-white/90 px-5 py-4 text-left shadow-sm backdrop-blur-xs transition-colors hover:border-teal-300 dark:border-slate-800 dark:bg-navy-900/85 dark:hover:border-teal-500/50"
-              >
-                <span
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-teal-400 shadow-xs dark:bg-teal-500/15 dark:text-teal-400 dark:ring-1 dark:ring-teal-500/30"
-                  aria-hidden="true"
-                >
-                  <Icon className="h-4 w-4" />
-                </span>
-                <div>
-                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    {item.label}
-                  </dt>
-                  <dd className="mt-0.5 text-sm font-bold text-navy-900 dark:text-slate-100">
-                    {item.value}
-                  </dd>
-                </div>
-              </div>
-            )
-          })}
-        </dl>
-
+      <div className="relative mx-auto max-w-6xl px-4 pt-10 pb-20 text-center sm:px-6 sm:pb-24 lg:px-8 lg:pb-28">
         {/* Recognized Public Portals Strip */}
-        <div className="mx-auto mt-10 max-w-4xl border-t border-slate-200/70 pt-6 dark:border-slate-800/70">
+        <div className="mx-auto max-w-4xl border-t border-slate-200/70 pt-6 dark:border-slate-800/70">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
             Official websites
           </p>

@@ -7,7 +7,7 @@ import {
   Users,
 } from 'lucide-react'
 
-export function SchemeCard({ scheme, onViewDetails }) {
+export function SchemeCard({ scheme, onViewDetails, onOfficialLinkClick }) {
   const hasVerifiedLastDate = Boolean(scheme.lastDate)
 
   return (
@@ -102,6 +102,7 @@ export function SchemeCard({ scheme, onViewDetails }) {
             href={scheme.officialUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={(e) => onOfficialLinkClick?.(e, scheme)}
             className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-navy-900 transition-colors hover:border-teal-600 hover:bg-teal-50/40 hover:text-teal-700 dark:border-slate-700 dark:bg-navy-950 dark:text-slate-100 dark:hover:border-teal-400 dark:hover:text-teal-300"
           >
             <span>Official Website</span>

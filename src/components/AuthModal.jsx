@@ -5,10 +5,18 @@ import { authenticateUser } from '../services/schemeService'
 import { useAuth } from '../context/AuthContext'
 import { SignupProfileFields } from './SignupProfileFields'
 
-export function AuthModal({ open, onClose, onAuthSuccess }) {
-  const [mode, setMode] = useState('signup')
+export function AuthModal({ open, onClose, onAuthSuccess, initialMode = 'signup' }) {
+  const [mode, setMode] = useState(initialMode)
   const isSignup = mode === 'signup'
   const { setAuthenticatedUser } = useAuth()
+
+  useEffect(() => {
+    if (open) {
+      setMode(initialMode)
+      setErrors({})
+      setStatusMessage(null)
+    }
+  }, [open, initialMode])
 
   const [values, setValues] = useState({
     fullName: '',
