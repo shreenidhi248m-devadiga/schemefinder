@@ -20,7 +20,7 @@ const SECRET_PATH = path.join(DATA_DIR, 'session.secret')
 const DEMO_ACCOUNT = {
   email: 'demo@schemefinder.local',
   password: 'DemoUser@123',
-  fullName: 'Demo Citizen',
+  fullName: '',
   state: 'Maharashtra',
   educationLevel: 'undergraduate',
 }

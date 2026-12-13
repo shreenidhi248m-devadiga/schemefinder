@@ -35,7 +35,11 @@ export function TopNavbar({
     }
   }, [profileOpen])
 
-  const displayName = user?.name?.trim()
+  const rawName = user?.name?.trim() || ''
+  const isPlaceholderName = ['demo citizen', 'demo preview', 'demo user'].includes(
+    rawName.toLowerCase()
+  )
+  const displayName = isPlaceholderName ? '' : rawName
   const greeting = displayName ? `Welcome back, ${displayName}!` : 'Welcome back!'
   const initials = displayName
     ? displayName
@@ -46,10 +50,10 @@ export function TopNavbar({
     : null
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-navy-950/90">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 shadow-2xs backdrop-blur-md dark:border-slate-800 dark:bg-navy-950/95">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
         {/* Left: Mobile Toggle + Greeting */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3.5">
           <button
             type="button"
             onClick={onOpenMobileSidebar}
@@ -59,12 +63,12 @@ export function TopNavbar({
             <Menu className="h-5 w-5" />
           </button>
 
-          <div>
-            <h1 className="font-display text-base font-bold text-navy-900 sm:text-lg dark:text-white">
+          <div className="border-l-2 border-teal-500 pl-3.5">
+            <h1 className="font-display text-lg font-bold tracking-tight text-navy-900 sm:text-xl dark:text-white">
               {greeting}
             </h1>
-            <p className="hidden text-xs text-slate-500 sm:block dark:text-slate-400">
-              See your profile, saved schemes, and applications.
+            <p className="hidden text-xs font-medium text-slate-500 sm:block dark:text-slate-400">
+              Manage your eligibility profile, saved schemes, and application progress.
             </p>
           </div>
         </div>
