@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { Hero } from '../components/Hero'
 import { EligibilitySearch } from '../components/EligibilitySearch'
 import { HowItWorks } from '../components/HowItWorks'
@@ -15,7 +15,6 @@ export function LandingPage() {
   const [selectedScheme, setSelectedScheme] = useState(null)
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const location = useLocation()
-  const navigate = useNavigate()
   const { isAuthenticated } = useAuth()
 
   useEffect(() => {
@@ -66,10 +65,7 @@ export function LandingPage() {
         open={authModalOpen}
         initialMode="login"
         onClose={() => setAuthModalOpen(false)}
-        onAuthSuccess={() => {
-          setAuthModalOpen(false)
-          navigate('/dashboard')
-        }}
+        onAuthSuccess={() => setAuthModalOpen(false)}
       />
     </main>
   )

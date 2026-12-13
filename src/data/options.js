@@ -48,6 +48,38 @@ export const EDUCATION_LEVELS = [
   { value: 'general', label: 'Not studying / General public' },
 ]
 
+export const COURSE_SUGGESTIONS = [
+  'Class 10',
+  'Class 12',
+  'ITI',
+  'Diploma',
+  'B.A. (Bachelor of Arts)',
+  'B.Sc. (Bachelor of Science)',
+  'B.Com. (Bachelor of Commerce)',
+  'BCA (Bachelor of Computer Applications)',
+  'BBA (Bachelor of Business Administration)',
+  'B.E. (Bachelor of Engineering)',
+  'B.Tech (Bachelor of Technology)',
+  'MBBS',
+  'BDS (Bachelor of Dental Surgery)',
+  'B.Pharm (Bachelor of Pharmacy)',
+  'B.Sc. Nursing',
+  'B.Ed. (Bachelor of Education)',
+  'LLB (Bachelor of Laws)',
+  'B.Voc. (Bachelor of Vocation)',
+  'M.A. (Master of Arts)',
+  'M.Sc. (Master of Science)',
+  'M.Com. (Master of Commerce)',
+  'MCA (Master of Computer Applications)',
+  'MBA (Master of Business Administration)',
+  'M.E. (Master of Engineering)',
+  'M.Tech (Master of Technology)',
+  'M.Pharm (Master of Pharmacy)',
+  'M.Ed. (Master of Education)',
+  'LLM (Master of Laws)',
+  'PhD / Doctoral studies',
+]
+
 export const SCHEME_CATEGORIES = [
   { value: 'scholarships', label: 'Education and scholarships' },
   { value: 'skills', label: 'Skills and jobs' },

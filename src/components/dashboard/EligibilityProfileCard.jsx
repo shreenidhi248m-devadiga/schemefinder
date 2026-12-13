@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CheckCircle2, Info, Loader2, Sparkles, UserCheck } from 'lucide-react'
-import { EDUCATION_LEVELS, STATES_AND_UTS } from '../../data/options'
+import { COURSE_SUGGESTIONS, EDUCATION_LEVELS, STATES_AND_UTS } from '../../data/options'
 import { SAMPLE_AUTOFILL_PROFILE } from '../../services/dashboardService'
 
 const INCOME_RANGES = [
@@ -280,11 +280,17 @@ export function EligibilityProfileCard({
               <input
                 id="profile-course"
                 type="text"
+                list="profile-course-suggestions"
                 value={formValues.courseOrQualification}
                 onChange={(e) => handleChange('courseOrQualification', e.target.value)}
                 placeholder="e.g. B.Sc, ITI, MBA"
                 className={inputClass}
               />
+              <datalist id="profile-course-suggestions">
+                {COURSE_SUGGESTIONS.map((course) => (
+                  <option key={course} value={course} />
+                ))}
+              </datalist>
               <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
                 Helps us find schemes for your course.
               </p>

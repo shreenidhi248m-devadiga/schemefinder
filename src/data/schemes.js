@@ -73,7 +73,7 @@ const VERIFIED_CENTRAL_SCHEMES = [
     verifiedDeadlineIso: null,
     lastVerifiedAt: 'Dec 2026',
     officialPortalName: 'INSPIRE - Department of Science and Technology',
-    officialUrl: 'https://www.online-inspire.gov.in/account/inspireprogramme',
+    officialUrl: 'https://online-inspire.gov.in/',
   },
   {
     id: 'inspire-fellowship',
@@ -106,7 +106,7 @@ const VERIFIED_CENTRAL_SCHEMES = [
     verifiedDeadlineIso: null,
     lastVerifiedAt: 'Dec 2026',
     officialPortalName: 'INSPIRE - Department of Science and Technology',
-    officialUrl: 'https://www.online-inspire.gov.in/account/inspireprogramme',
+    officialUrl: 'https://online-inspire.gov.in/',
   },
   {
     id: 'st-pre-matric-scholarship',
