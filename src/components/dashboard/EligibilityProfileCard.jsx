@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react'
 import { CheckCircle2, Info, Loader2, Sparkles, UserCheck } from 'lucide-react'
-import { COURSE_SUGGESTIONS, EDUCATION_LEVELS, STATES_AND_UTS } from '../../data/options'
+import {
+  COURSE_SUGGESTIONS,
+  DISTRICT_SUGGESTIONS,
+  EDUCATION_LEVELS,
+  STATES_AND_UTS,
+} from '../../data/options'
 import { SAMPLE_AUTOFILL_PROFILE } from '../../services/dashboardService'
 
 const INCOME_RANGES = [
@@ -230,11 +235,17 @@ export function EligibilityProfileCard({
               <input
                 id="profile-district"
                 type="text"
+                list="profile-district-suggestions"
                 value={formValues.district}
                 onChange={(e) => handleChange('district', e.target.value)}
                 placeholder="e.g. Pune"
                 className={inputClass}
               />
+              <datalist id="profile-district-suggestions">
+                {DISTRICT_SUGGESTIONS.map((district) => (
+                  <option key={district} value={district} />
+                ))}
+              </datalist>
               <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
                 Optional. Helps us find local schemes.
               </p>
