@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   AlertCircle,
   Bookmark,
@@ -20,6 +20,7 @@ import {
   saveTrackedApplication,
   toggleSchemeBookmark,
 } from '../services/dashboardService'
+import { submitSchemeRating } from '../services/schemeService'
 import { DashboardLayout } from '../components/dashboard/DashboardLayout'
 import { WelcomeBanner } from '../components/dashboard/WelcomeBanner'
 import { StatCard } from '../components/dashboard/StatCard'
@@ -81,6 +82,7 @@ function matchesSchemeType(scheme, type) {
 
 export function DashboardPage() {
   const { tab } = useParams()
+  const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const activeTab = VALID_TABS.has(tab) ? tab : 'overview'
 
@@ -101,10 +103,12 @@ export function DashboardPage() {
   const [savedIds, setSavedIds] = useState([])
   const [trackedApps, setTrackedApps] = useState([])
   const [recentlyViewedIds, setRecentlyViewedIds] = useState([])
+  const [ratings, setRatings] = useState({})
   const [notifications, setNotifications] = useState([])
 
   const [searchQuery, setSearchQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('All')
+  const [showAllCatalog, setShowAllCatalog] = useState(() => searchParams.get('view') === 'all')
   const [appliedSearchCriteria, setAppliedSearchCriteria] = useState(null)
   const [selectedScheme, setSelectedScheme] = useState(null)
   const [actionMessage, setActionMessage] = useState('')
@@ -130,6 +134,7 @@ export function DashboardPage() {
       setSavedIds(data.savedIds)
       setTrackedApps(data.trackedApps)
       setRecentlyViewedIds(data.recentlyViewedIds)
+      setRatings(data.ratings || {})
       setNotifications(data.notifications)
       if (pending) {
         clearPendingSearch()
@@ -206,8 +211,25 @@ export function DashboardPage() {
 
   const handleOverviewSearch = (criteria) => {
     setAppliedSearchCriteria(criteria)
+    setShowAllCatalog(false)
     setCategoryFilter('All')
     setSearchQuery('')
+  }
+
+  const handleRateScheme = async (schemeId, value) => {
+    try {
+      const updated = await submitSchemeRating(schemeId, value)
+      setRatings((prev) => ({
+        ...prev,
+        [schemeId]: {
+          average: updated.average,
+          count: updated.count,
+          userRating: updated.userRating,
+        },
+      }))
+    } catch (err) {
+      setActionMessage(err.message || 'Could not save rating.')
+    }
   }
 
   const handleUpsertTracked = async (entry) => {
@@ -264,7 +286,10 @@ export function DashboardPage() {
 
   const filteredSchemes = useMemo(() => {
     const query = searchQuery.trim().toLowerCase()
-    const sourceSchemes = activeTab === 'saved' ? schemes : eligibleMatches
+    const sourceSchemes =
+      activeTab === 'saved' || (activeTab === 'find-schemes' && showAllCatalog)
+        ? schemes
+        : eligibleMatches
     return sourceSchemes.filter((scheme) => {
       if (activeTab === 'scholarships') {
         const isScholarship =
@@ -295,7 +320,7 @@ export function DashboardPage() {
         scheme.eligibilitySummary?.toLowerCase().includes(query)
       )
     })
-  }, [schemes, eligibleMatches, activeTab, savedIds, categoryFilter, searchQuery])
+  }, [schemes, eligibleMatches, activeTab, savedIds, categoryFilter, searchQuery, showAllCatalog])
 
   const inProgressCount = trackedApps.filter(
     (app) => app.status !== 'Approved' && app.status !== 'Rejected'
@@ -307,7 +332,10 @@ export function DashboardPage() {
 
   const renderSchemeGrid = (list, emptyTitle, emptyDesc) => {
     if (list.length === 0) {
-      const needsProfile = activeTab !== 'saved' && (!matchProfile.state || !matchProfile.educationLevel)
+      const needsProfile =
+        activeTab !== 'saved' &&
+        !(activeTab === 'find-schemes' && showAllCatalog) &&
+        (!matchProfile.state || !matchProfile.educationLevel)
       const canResetFilters = categoryFilter !== 'All' || searchQuery
       return (
         <EmptyState
@@ -341,9 +369,11 @@ export function DashboardPage() {
             scheme={scheme}
             isSaved={savedIds.includes(scheme.id)}
             isTracked={trackedApps.some((a) => a.schemeId === scheme.id)}
+            ratingInfo={ratings[scheme.id]}
             onViewDetails={handleOpenDetails}
             onToggleSave={handleToggleSave}
             onTrackScheme={handleQuickTrack}
+            onRateScheme={handleRateScheme}
           />
         ))}
       </div>
@@ -411,6 +441,12 @@ export function DashboardPage() {
                 initialEducationLevel={appliedSearchCriteria?.educationLevel || profile.educationLevel}
                 initialCategory={appliedSearchCriteria?.category || ''}
                 onSearch={handleOverviewSearch}
+                onShowAllSchemes={() => {
+                  setShowAllCatalog(true)
+                  setCategoryFilter('All')
+                  setSearchQuery('')
+                  navigate('/dashboard/find-schemes?view=all')
+                }}
               />
 
               {/* 4 Summary Cards */}
@@ -555,14 +591,40 @@ export function DashboardPage() {
                     Search schemes that match your state and education level.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleSelectTab('profile')}
-                  className="inline-flex w-fit items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-navy-900 hover:bg-slate-50 dark:border-slate-700 dark:bg-navy-900 dark:text-slate-100"
-                >
-                  <SlidersHorizontal className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
-                  <span>Edit Profile</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTab('profile')}
+                    className="inline-flex w-fit items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-navy-900 hover:bg-slate-50 dark:border-slate-700 dark:bg-navy-900 dark:text-slate-100"
+                  >
+                    <SlidersHorizontal className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+                    <span>Edit Profile</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAllCatalog((prev) => {
+                        const next = !prev
+                        if (next) {
+                          setCategoryFilter('All')
+                          setSearchQuery('')
+                        }
+                        return next
+                      })
+                    }}
+                    aria-pressed={showAllCatalog}
+                    className={`inline-flex w-fit items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+                      showAllCatalog
+                        ? 'bg-navy-900 text-white shadow-xs dark:bg-teal-500 dark:text-navy-950'
+                        : 'border border-teal-300 bg-teal-50 text-teal-800 hover:bg-teal-100 dark:border-teal-500/40 dark:bg-teal-500/15 dark:text-teal-300'
+                    }`}
+                  >
+                    <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      {showAllCatalog ? 'Showing All Schemes & Scholarships' : 'All Scholarships & Schemes'}
+                    </span>
+                  </button>
+                </div>
               </div>
 
               <div className="flex flex-wrap gap-2">
@@ -677,6 +739,8 @@ export function DashboardPage() {
         onClose={() => setSelectedScheme(null)}
         isSaved={selectedScheme ? savedIds.includes(selectedScheme.id) : false}
         onToggleSave={handleToggleSave}
+        ratingInfo={selectedScheme ? ratings[selectedScheme.id] : undefined}
+        onRateScheme={handleRateScheme}
       />
     </DashboardLayout>
   )

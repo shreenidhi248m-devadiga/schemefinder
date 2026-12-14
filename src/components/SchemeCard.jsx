@@ -6,8 +6,15 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react'
+import { SchemeRating } from './SchemeRating'
 
-export function SchemeCard({ scheme, onViewDetails, onOfficialLinkClick }) {
+export function SchemeCard({
+  scheme,
+  ratingInfo,
+  onViewDetails,
+  onOfficialLinkClick,
+  onRateScheme,
+}) {
   const hasVerifiedLastDate = Boolean(scheme.lastDate)
 
   return (
@@ -74,6 +81,15 @@ export function SchemeCard({ scheme, onViewDetails, onOfficialLinkClick }) {
             </ul>
           </div>
         )}
+        <div className="mt-4">
+          <SchemeRating
+            schemeId={scheme.id}
+            schemeName={scheme.name}
+            ratingInfo={ratingInfo}
+            onRate={onRateScheme}
+            compact
+          />
+        </div>
       </div>
 
       {/* Deadline & Actions */}

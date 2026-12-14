@@ -7,14 +7,17 @@ import {
   Eye,
   Sparkles,
 } from 'lucide-react'
+import { SchemeRating } from '../SchemeRating'
 
 export function RecommendedSchemeCard({
   scheme,
   isSaved,
   isTracked,
+  ratingInfo,
   onViewDetails,
   onToggleSave,
   onTrackScheme,
+  onRateScheme,
 }) {
   return (
     <article className="group flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-400/80 hover:shadow-md sm:p-6 dark:border-slate-800 dark:bg-navy-900 dark:hover:border-teal-500/60">
@@ -73,6 +76,16 @@ export function RecommendedSchemeCard({
             Who can apply:
           </strong>{' '}
           {scheme.eligibilitySummary || scheme.eligibleApplicants}
+        </div>
+
+        <div className="mt-3">
+          <SchemeRating
+            schemeId={scheme.id}
+            schemeName={scheme.name}
+            ratingInfo={ratingInfo}
+            onRate={onRateScheme}
+            compact
+          />
         </div>
       </div>
 

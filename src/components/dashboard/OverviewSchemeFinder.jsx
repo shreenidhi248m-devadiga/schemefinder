@@ -9,6 +9,7 @@ export function OverviewSchemeFinder({
   initialEducationLevel = '',
   initialCategory = '',
   onSearch,
+  onShowAllSchemes,
 }) {
   const [state, setState] = useState(initialState)
   const [educationLevel, setEducationLevel] = useState(initialEducationLevel)
@@ -64,9 +65,20 @@ export function OverviewSchemeFinder({
             </h2>
           </div>
         </div>
-        <span className="inline-flex w-fit items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-semibold text-teal-100">
-          Fill all 3 fields
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex w-fit items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-semibold text-teal-100">
+            Fill all 3 fields
+          </span>
+          {onShowAllSchemes && (
+            <button
+              type="button"
+              onClick={onShowAllSchemes}
+              className="inline-flex items-center rounded-xl border border-white/25 bg-white/15 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/25"
+            >
+              All Scholarships &amp; Schemes
+            </button>
+          )}
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="pt-5">
