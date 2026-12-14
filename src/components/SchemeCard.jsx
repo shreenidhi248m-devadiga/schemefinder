@@ -25,9 +25,16 @@ export function SchemeCard({
       <div className="pl-1">
         {/* Category & Verified Tag */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center rounded-full bg-navy-50 px-3 py-1 text-xs font-semibold text-navy-800 ring-1 ring-navy-100 dark:bg-navy-800 dark:text-teal-300 dark:ring-navy-700">
-            {scheme.category}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center rounded-full bg-navy-50 px-3 py-1 text-xs font-semibold text-navy-800 ring-1 ring-navy-100 dark:bg-navy-800 dark:text-teal-300 dark:ring-navy-700">
+              {scheme.category}
+            </span>
+            {scheme.isNew && (
+              <span className="inline-flex items-center rounded-full bg-teal-500 px-2.5 py-0.5 text-[11px] font-bold text-navy-950">
+                New
+              </span>
+            )}
+          </div>
           {scheme.lastVerifiedAt && (
             <span className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-300">
               <CheckCircle2 className="h-3 w-3" aria-hidden="true" />

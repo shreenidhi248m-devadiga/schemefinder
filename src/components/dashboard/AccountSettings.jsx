@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
+  BellRing,
   CheckCircle2,
   ExternalLink,
   LogOut,
@@ -17,11 +19,37 @@ export function AccountSettings({
   completionPercent = 0,
   savedCount = 0,
   trackedCount = 0,
+  alertPreferences = { notifyOnNewScholarship: true },
+  onToggleAlertPreference,
   onEditProfile,
   onLogout,
 }) {
   const { theme, toggleTheme } = useTheme()
   const isDark = theme === 'dark'
+  const [savingAlerts, setSavingAlerts] = useState(false)
+  const [browserPermission, setBrowserPermission] = useState(() =>
+    typeof window !== 'undefined' && 'Notification' in window
+      ? window.Notification.permission
+      : 'unsupported'
+  )
+
+  const handleToggleInAppAlerts = async () => {
+    if (!onToggleAlertPreference || savingAlerts) return
+    setSavingAlerts(true)
+    try {
+      await onToggleAlertPreference({
+        notifyOnNewScholarship: !alertPreferences.notifyOnNewScholarship,
+      })
+    } finally {
+      setSavingAlerts(false)
+    }
+  }
+
+  const handleEnableBrowserAlerts = async () => {
+    if (typeof window === 'undefined' || !('Notification' in window)) return
+    const result = await window.Notification.requestPermission()
+    setBrowserPermission(result)
+  }
 
   const rawName = user?.name?.trim() || ''
   const isPlaceholder = ['demo citizen', 'demo preview', 'demo user'].includes(
@@ -164,6 +192,84 @@ export function AccountSettings({
                     </p>
                   </div>
                 </button>
+              </div>
+            </div>
+
+            {/* Scholarship Alert Preferences */}
+            <div className="rounded-2xl border border-white/80 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-navy-950/90">
+              <div className="flex items-start gap-3">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700 ring-1 ring-teal-200 dark:bg-teal-500/15 dark:text-teal-300 dark:ring-teal-500/30">
+                  <BellRing className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div className="flex-1">
+                  <h3 className="font-display text-base font-bold text-navy-900 dark:text-white">
+                    Scholarship Alert Preferences
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    Get notified automatically when a new scholarship matches your saved state and
+                    education level.
+                  </p>
+
+                  <div className="mt-4 space-y-3">
+                    <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-navy-900/70">
+                      <div>
+                        <p className="text-sm font-semibold text-navy-900 dark:text-white">
+                          In-App Profile Match Alerts
+                        </p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          Show new matching scholarships in your notification bell
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={alertPreferences.notifyOnNewScholarship}
+                        disabled={savingAlerts}
+                        onClick={handleToggleInAppAlerts}
+                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-teal-500 disabled:opacity-60 ${
+                          alertPreferences.notifyOnNewScholarship
+                            ? 'bg-teal-600 dark:bg-teal-500'
+                            : 'bg-slate-300 dark:bg-slate-700'
+                        }`}
+                      >
+                        <span className="sr-only">Toggle profile match alerts</span>
+                        <span
+                          className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                            alertPreferences.notifyOnNewScholarship
+                              ? 'translate-x-6'
+                              : 'translate-x-1'
+                          }`}
+                        />
+                      </button>
+                    </div>
+
+                    {browserPermission !== 'unsupported' && (
+                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-navy-900/70">
+                        <div>
+                          <p className="text-sm font-semibold text-navy-900 dark:text-white">
+                            Browser Desktop Alerts
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {browserPermission === 'granted'
+                              ? 'Enabled — desktop alerts will appear when a matching scholarship arrives.'
+                              : browserPermission === 'denied'
+                                ? 'Blocked in browser site settings.'
+                                : 'Optional popup notifications while this dashboard is open.'}
+                          </p>
+                        </div>
+                        {browserPermission !== 'granted' && browserPermission !== 'denied' && (
+                          <button
+                            type="button"
+                            onClick={handleEnableBrowserAlerts}
+                            className="rounded-xl border border-teal-300 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 transition-colors hover:bg-teal-100 dark:border-teal-500/40 dark:bg-teal-500/15 dark:text-teal-300"
+                          >
+                            Enable Browser Alerts
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
 

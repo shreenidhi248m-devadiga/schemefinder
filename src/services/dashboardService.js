@@ -62,6 +62,9 @@ export async function loadDashboardWorkspace(signal) {
     recentlyViewedIds: Array.isArray(payload.recentlyViewedIds) ? payload.recentlyViewedIds : [],
     ratings: payload.ratings && typeof payload.ratings === 'object' ? payload.ratings : {},
     notifications: Array.isArray(payload.notifications) ? payload.notifications : [],
+    alertPreferences: {
+      notifyOnNewScholarship: payload.alertPreferences?.notifyOnNewScholarship !== false,
+    },
   }
 }
 
@@ -124,5 +127,53 @@ export async function submitUserFeedback({ category, message, rating }) {
   return {
     submitted: true,
     message: payload.message || 'Thanks. Your feedback has been sent.',
+  }
+}
+
+export async function fetchUserNotifications(signal) {
+  const payload = await apiRequest('/api/notifications', { method: 'GET', signal })
+  return {
+    notifications: Array.isArray(payload.notifications) ? payload.notifications : [],
+    alertPreferences: {
+      notifyOnNewScholarship: payload.alertPreferences?.notifyOnNewScholarship !== false,
+    },
+  }
+}
+
+export async function markNotificationRead(notificationId) {
+  const payload = await apiRequest(
+    `/api/notifications/${encodeURIComponent(notificationId)}/read`,
+    { method: 'PATCH' }
+  )
+  return Array.isArray(payload.notifications) ? payload.notifications : []
+}
+
+export async function markAllNotificationsRead() {
+  const payload = await apiRequest('/api/notifications/read-all', { method: 'POST' })
+  return Array.isArray(payload.notifications) ? payload.notifications : []
+}
+
+export async function dismissNotification(notificationId) {
+  const payload = await apiRequest(
+    `/api/notifications/${encodeURIComponent(notificationId)}`,
+    { method: 'DELETE' }
+  )
+  return Array.isArray(payload.notifications) ? payload.notifications : []
+}
+
+export async function publishNewScholarship(schemePayload) {
+  return apiRequest('/api/schemes', {
+    method: 'POST',
+    body: JSON.stringify(schemePayload),
+  })
+}
+
+export async function saveAlertPreferences(alertPreferences) {
+  const payload = await apiRequest('/api/alert-preferences', {
+    method: 'PUT',
+    body: JSON.stringify(alertPreferences),
+  })
+  return {
+    notifyOnNewScholarship: payload.alertPreferences?.notifyOnNewScholarship !== false,
   }
 }

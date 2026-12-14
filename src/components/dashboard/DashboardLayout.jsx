@@ -9,6 +9,9 @@ export function DashboardLayout({
   searchQuery,
   onSearchChange,
   notifications,
+  onSelectNotification,
+  onMarkAllRead,
+  onDismissNotification,
   savedCount,
   onLogout,
   children,
@@ -35,6 +38,9 @@ export function DashboardLayout({
           searchQuery={searchQuery}
           onSearchChange={onSearchChange}
           notifications={notifications}
+          onSelectNotification={onSelectNotification}
+          onMarkAllRead={onMarkAllRead}
+          onDismissNotification={onDismissNotification}
           onOpenMobileSidebar={() => setMobileOpen(true)}
           onSelectTab={onSelectTab}
           onLogout={onLogout}

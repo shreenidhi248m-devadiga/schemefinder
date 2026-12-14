@@ -8,6 +8,9 @@ export function TopNavbar({
   searchQuery,
   onSearchChange,
   notifications,
+  onSelectNotification,
+  onMarkAllRead,
+  onDismissNotification,
   onOpenMobileSidebar,
   onSelectTab,
   onLogout,
@@ -104,7 +107,12 @@ export function TopNavbar({
             )}
           </button>
 
-          <NotificationMenu notifications={notifications} />
+          <NotificationMenu
+            notifications={notifications}
+            onSelectNotification={onSelectNotification}
+            onMarkAllRead={onMarkAllRead}
+            onDismissNotification={onDismissNotification}
+          />
 
           {/* Profile Menu */}
           <div className="relative" ref={profileRef}>

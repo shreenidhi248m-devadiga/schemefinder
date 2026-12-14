@@ -2,24 +2,34 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   AlertCircle,
+  BellRing,
   Bookmark,
   CalendarClock,
   CheckCircle2,
   ClipboardCheck,
   Compass,
   GraduationCap,
+  Plus,
   RefreshCw,
   SlidersHorizontal,
+  X,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import {
   deleteTrackedApplication,
+  dismissNotification,
+  fetchUserNotifications,
   loadDashboardWorkspace,
+  markAllNotificationsRead,
+  markNotificationRead,
+  publishNewScholarship,
   recordRecentlyViewed,
+  saveAlertPreferences,
   saveProfile,
   saveTrackedApplication,
   toggleSchemeBookmark,
 } from '../services/dashboardService'
+import { fetchAllSchemes } from '../services/schemeService'
 import { DashboardLayout } from '../components/dashboard/DashboardLayout'
 import { WelcomeBanner } from '../components/dashboard/WelcomeBanner'
 import { StatCard } from '../components/dashboard/StatCard'
@@ -36,6 +46,7 @@ import { LoadingSkeleton } from '../components/dashboard/LoadingSkeleton'
 import { EmptyState } from '../components/dashboard/EmptyState'
 import { SchemeDetailModal } from '../components/SchemeDetailModal'
 import { OverviewSchemeFinder } from '../components/dashboard/OverviewSchemeFinder'
+import { PublishScholarshipModal } from '../components/dashboard/PublishScholarshipModal'
 import { SCHEME_CATEGORIES } from '../data/options'
 
 const CATEGORY_FILTERS = [
@@ -103,6 +114,9 @@ export function DashboardPage() {
   const [trackedApps, setTrackedApps] = useState([])
   const [recentlyViewedIds, setRecentlyViewedIds] = useState([])
   const [notifications, setNotifications] = useState([])
+  const [alertPreferences, setAlertPreferences] = useState({ notifyOnNewScholarship: true })
+  const [publishModalOpen, setPublishModalOpen] = useState(false)
+  const [liveAlertNotice, setLiveAlertNotice] = useState(null)
 
   const [searchQuery, setSearchQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('All')
@@ -112,6 +126,8 @@ export function DashboardPage() {
   const [actionMessage, setActionMessage] = useState('')
   const pendingSearchRef = useRef(pendingSearch)
   pendingSearchRef.current = pendingSearch
+  const seenNotificationIdsRef = useRef(new Set())
+  const notificationsInitializedRef = useRef(false)
 
   const fetchWorkspace = useCallback(async (signal) => {
     setLoading(true)
@@ -133,6 +149,9 @@ export function DashboardPage() {
       setTrackedApps(data.trackedApps)
       setRecentlyViewedIds(data.recentlyViewedIds)
       setNotifications(data.notifications)
+      setAlertPreferences(data.alertPreferences)
+      seenNotificationIdsRef.current = new Set(data.notifications.map((n) => n.id))
+      notificationsInitializedRef.current = true
       if (pending) {
         clearPendingSearch()
       }
@@ -151,6 +170,77 @@ export function DashboardPage() {
     fetchWorkspace(controller.signal)
     return () => controller.abort()
   }, [isAuthenticated, fetchWorkspace])
+
+  // Real-time polling for newly added scholarship notifications matching this user
+  useEffect(() => {
+    if (!isAuthenticated) return
+    let active = true
+
+    const syncNotifications = async () => {
+      try {
+        const res = await fetchUserNotifications()
+        if (!active) return
+        const incoming = res.notifications || []
+        setNotifications(incoming)
+        setAlertPreferences(res.alertPreferences)
+
+        if (notificationsInitializedRef.current) {
+          const newlyArrived = incoming.filter(
+            (n) => !n.read && !seenNotificationIdsRef.current.has(n.id)
+          )
+          if (newlyArrived.length > 0) {
+            for (const note of newlyArrived) {
+              seenNotificationIdsRef.current.add(note.id)
+            }
+            const latest = newlyArrived[0]
+            setLiveAlertNotice(latest)
+
+            try {
+              const updatedSchemes = await fetchAllSchemes()
+              if (active) setSchemes(updatedSchemes)
+            } catch {
+              // Keep existing scheme list if refresh fails
+            }
+
+            if (
+              typeof window !== 'undefined' &&
+              'Notification' in window &&
+              window.Notification.permission === 'granted'
+            ) {
+              try {
+                new window.Notification(latest.title || 'New Scholarship Match', {
+                  body: latest.message,
+                })
+              } catch {
+                // Ignore browser notification errors
+              }
+            }
+          }
+        } else {
+          seenNotificationIdsRef.current = new Set(incoming.map((n) => n.id))
+          notificationsInitializedRef.current = true
+        }
+      } catch {
+        // Ignore transient background poll errors
+      }
+    }
+
+    const intervalId = window.setInterval(syncNotifications, 8000)
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        syncNotifications()
+      }
+    }
+    window.addEventListener('focus', handleVisibilityOrFocus)
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus)
+
+    return () => {
+      active = false
+      window.clearInterval(intervalId)
+      window.removeEventListener('focus', handleVisibilityOrFocus)
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus)
+    }
+  }, [isAuthenticated])
 
   useEffect(() => {
     if (appliedSearchCriteria) {
@@ -243,6 +333,87 @@ export function DashboardPage() {
     } catch (err) {
       setActionMessage(err.message || 'Could not remove tracked application.')
     }
+  }
+
+  const handleSelectNotification = async (note) => {
+    if (!note) return
+    if (!note.read) {
+      try {
+        const updated = await markNotificationRead(note.id)
+        setNotifications(updated)
+      } catch {
+        // Optimistic read fallback
+        setNotifications((prev) =>
+          prev.map((item) => (item.id === note.id ? { ...item, read: true } : item))
+        )
+      }
+    }
+
+    if (liveAlertNotice?.id === note.id) {
+      setLiveAlertNotice(null)
+    }
+
+    let targetScheme = schemes.find((s) => s.id === note.schemeId)
+    if (!targetScheme && note.schemeId) {
+      try {
+        const latestSchemes = await fetchAllSchemes()
+        setSchemes(latestSchemes)
+        targetScheme = latestSchemes.find((s) => s.id === note.schemeId)
+      } catch {
+        // Ignore
+      }
+    }
+    if (targetScheme) {
+      handleOpenDetails(targetScheme)
+    }
+  }
+
+  const handleMarkAllRead = async () => {
+    try {
+      const updated = await markAllNotificationsRead()
+      setNotifications(updated)
+      setLiveAlertNotice(null)
+    } catch (err) {
+      setActionMessage(err.message || 'Could not mark notifications as read.')
+    }
+  }
+
+  const handleDismissNotification = async (noteId) => {
+    try {
+      const updated = await dismissNotification(noteId)
+      setNotifications(updated)
+      if (liveAlertNotice?.id === noteId) {
+        setLiveAlertNotice(null)
+      }
+    } catch (err) {
+      setActionMessage(err.message || 'Could not dismiss notification.')
+    }
+  }
+
+  const handlePublishScholarship = async (payload) => {
+    const res = await publishNewScholarship(payload)
+    if (res.scheme) {
+      setSchemes((prev) => [res.scheme, ...prev.filter((s) => s.id !== res.scheme.id)])
+    }
+    const notifRes = await fetchUserNotifications()
+    setNotifications(notifRes.notifications)
+    seenNotificationIdsRef.current = new Set(notifRes.notifications.map((n) => n.id))
+
+    if (res.matchedCurrentUser) {
+      const latestMatch = notifRes.notifications.find((n) => n.schemeId === res.scheme?.id)
+      if (latestMatch) setLiveAlertNotice(latestMatch)
+    }
+
+    const countText =
+      res.notifiedUsersCount === 1
+        ? '1 related user was notified.'
+        : `${res.notifiedUsersCount} related users were notified.`
+    setActionMessage(`"${res.scheme?.name}" published. ${countText}`)
+  }
+
+  const handleToggleAlertPreference = async (prefs) => {
+    const updated = await saveAlertPreferences(prefs)
+    setAlertPreferences(updated)
   }
 
   const completionPercent = computeProfileCompletion(profile)
@@ -367,6 +538,9 @@ export function DashboardPage() {
       searchQuery={searchQuery}
       onSearchChange={setSearchQuery}
       notifications={notifications}
+      onSelectNotification={handleSelectNotification}
+      onMarkAllRead={handleMarkAllRead}
+      onDismissNotification={handleDismissNotification}
       savedCount={savedIds.length}
       onLogout={handleLogout}
     >
@@ -400,9 +574,62 @@ export function DashboardPage() {
           {actionMessage && (
             <div
               role="status"
-              className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/50 dark:text-rose-200"
+              className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs font-medium ${
+                actionMessage.toLowerCase().startsWith('could not')
+                  ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/50 dark:text-rose-200'
+                  : 'border-teal-200 bg-teal-50 text-teal-900 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-200'
+              }`}
             >
-              {actionMessage}
+              <span>{actionMessage}</span>
+              <button
+                type="button"
+                onClick={() => setActionMessage('')}
+                aria-label="Dismiss message"
+                className="rounded-md p-1 opacity-75 hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/10"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+
+          {liveAlertNotice && (
+            <div
+              role="status"
+              className="flex flex-col justify-between gap-3 rounded-2xl border border-teal-300/80 bg-gradient-to-r from-teal-50 via-white to-teal-50/70 px-4 py-3.5 shadow-sm sm:flex-row sm:items-center dark:border-teal-500/40 dark:from-teal-500/15 dark:via-navy-900 dark:to-teal-500/10"
+            >
+              <div className="flex items-start gap-3">
+                <span
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-teal-400 dark:bg-teal-500 dark:text-navy-950"
+                  aria-hidden="true"
+                >
+                  <BellRing className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="text-xs font-bold text-navy-900 dark:text-white">
+                    {liveAlertNotice.title}: {liveAlertNotice.schemeName}
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
+                    {liveAlertNotice.matchReason || liveAlertNotice.message}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 self-end sm:self-center">
+                <button
+                  type="button"
+                  onClick={() => handleSelectNotification(liveAlertNotice)}
+                  className="rounded-xl bg-navy-900 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-navy-800 dark:bg-teal-500 dark:text-navy-950 dark:hover:bg-teal-400"
+                >
+                  View Scholarship
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLiveAlertNotice(null)}
+                  aria-label="Dismiss alert"
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700 dark:hover:bg-navy-800 dark:hover:text-slate-200"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
           )}
 
@@ -634,19 +861,30 @@ export function DashboardPage() {
           {/* SCHOLARSHIPS TAB */}
           {activeTab === 'scholarships' && (
             <div className="space-y-6">
-              <div>
-                <div className="flex items-center gap-2 text-teal-600 dark:text-teal-400">
-                  <GraduationCap className="h-5 w-5" aria-hidden="true" />
-                  <span className="text-xs font-bold uppercase tracking-wider">
-                    Help with education costs
-                  </span>
+              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div>
+                  <div className="flex items-center gap-2 text-teal-600 dark:text-teal-400">
+                    <GraduationCap className="h-5 w-5" aria-hidden="true" />
+                    <span className="text-xs font-bold uppercase tracking-wider">
+                      Help with education costs
+                    </span>
+                  </div>
+                  <h2 className="mt-1 font-display text-2xl font-bold text-navy-900 dark:text-white">
+                    Scholarships
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                    Scholarships that match your state and education level.
+                  </p>
                 </div>
-                <h2 className="mt-1 font-display text-2xl font-bold text-navy-900 dark:text-white">
-                  Scholarships
-                </h2>
-                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                  Scholarships that match your state and education level.
-                </p>
+
+                <button
+                  type="button"
+                  onClick={() => setPublishModalOpen(true)}
+                  className="inline-flex w-fit items-center gap-2 rounded-xl bg-navy-900 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-navy-800 dark:bg-teal-500 dark:text-navy-950 dark:hover:bg-teal-400"
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  <span>Add Scholarship</span>
+                </button>
               </div>
 
               {renderSchemeGrid(
@@ -706,6 +944,8 @@ export function DashboardPage() {
               completionPercent={completionPercent}
               savedCount={savedIds.length}
               trackedCount={trackedApps.length}
+              alertPreferences={alertPreferences}
+              onToggleAlertPreference={handleToggleAlertPreference}
               onEditProfile={() => handleSelectTab('profile')}
               onLogout={handleLogout}
             />
@@ -718,6 +958,12 @@ export function DashboardPage() {
         onClose={() => setSelectedScheme(null)}
         isSaved={selectedScheme ? savedIds.includes(selectedScheme.id) : false}
         onToggleSave={handleToggleSave}
+      />
+
+      <PublishScholarshipModal
+        open={publishModalOpen}
+        onClose={() => setPublishModalOpen(false)}
+        onPublish={handlePublishScholarship}
       />
     </DashboardLayout>
   )

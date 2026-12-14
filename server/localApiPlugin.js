@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
+import { EDUCATION_LEVELS } from '../src/data/options.js'
 import { VERIFIED_SCHEMES } from '../src/data/schemes.js'
 
 const CATEGORY_MATCH_TAGS = {
@@ -12,10 +13,20 @@ const CATEGORY_MATCH_TAGS = {
   entrepreneurship: ['Small Business', 'Entrepreneurship'],
 }
 
+const EDU_LABEL_BY_VALUE = Object.fromEntries(
+  EDUCATION_LEVELS.map((item) => [item.value, item.label])
+)
+
 const COOKIE_NAME = 'sf_session'
-const DATA_DIR = path.resolve(process.cwd(), '.data')
-const DB_PATH = path.join(DATA_DIR, 'db.json')
-const SECRET_PATH = path.join(DATA_DIR, 'session.secret')
+
+function getStoragePaths() {
+  const dataDir = path.resolve(process.cwd(), '.data')
+  return {
+    dataDir,
+    dbPath: path.join(dataDir, 'db.json'),
+    secretPath: path.join(dataDir, 'session.secret'),
+  }
+}
 
 const DEMO_ACCOUNT = {
   email: 'demo@schemefinder.local',
@@ -26,18 +37,20 @@ const DEMO_ACCOUNT = {
 }
 
 function ensureDataDir() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true })
+  const { dataDir } = getStoragePaths()
+  if (!fs.existsSync(dataDir)) {
+    fs.mkdirSync(dataDir, { recursive: true })
   }
 }
 
 function getSessionSecret() {
   ensureDataDir()
-  if (fs.existsSync(SECRET_PATH)) {
-    return fs.readFileSync(SECRET_PATH, 'utf8').trim()
+  const { secretPath } = getStoragePaths()
+  if (fs.existsSync(secretPath)) {
+    return fs.readFileSync(secretPath, 'utf8').trim()
   }
   const secret = crypto.randomBytes(32).toString('hex')
-  fs.writeFileSync(SECRET_PATH, secret, 'utf8')
+  fs.writeFileSync(secretPath, secret, 'utf8')
   return secret
 }
 
@@ -58,7 +71,9 @@ function verifyPassword(password, storedHash) {
 
 function loadDb() {
   ensureDataDir()
-  if (!fs.existsSync(DB_PATH)) {
+  const { dbPath } = getStoragePaths()
+  const baselineCatalogIds = VERIFIED_SCHEMES.map((s) => s.id)
+  if (!fs.existsSync(dbPath)) {
     const demoUserId = crypto.randomUUID()
     const initial = {
       users: [
@@ -83,25 +98,44 @@ function loadDb() {
           savedIds: ['pm-usp-csss'],
           trackedApps: [],
           recentlyViewedIds: ['pm-usp-csss'],
+          notifications: [],
+          alertPreferences: {
+            notifyOnNewScholarship: true,
+          },
         },
       },
       feedback: [],
       ratings: {},
+      customSchemes: [],
+      knownCatalogIds: baselineCatalogIds,
     }
-    fs.writeFileSync(DB_PATH, JSON.stringify(initial, null, 2), 'utf8')
+    fs.writeFileSync(dbPath, JSON.stringify(initial, null, 2), 'utf8')
     return initial
   }
 
   try {
-    const parsed = JSON.parse(fs.readFileSync(DB_PATH, 'utf8'))
+    const parsed = JSON.parse(fs.readFileSync(dbPath, 'utf8'))
     return {
       users: Array.isArray(parsed.users) ? parsed.users : [],
       workspaces: parsed.workspaces && typeof parsed.workspaces === 'object' ? parsed.workspaces : {},
       feedback: Array.isArray(parsed.feedback) ? parsed.feedback : [],
       ratings: parsed.ratings && typeof parsed.ratings === 'object' ? parsed.ratings : {},
+      customSchemes: Array.isArray(parsed.customSchemes) ? parsed.customSchemes : [],
+      knownCatalogIds: Array.isArray(parsed.knownCatalogIds)
+        ? parsed.knownCatalogIds
+        : baselineCatalogIds,
+      _needsCatalogInit: !Array.isArray(parsed.knownCatalogIds),
     }
   } catch {
-    return { users: [], workspaces: {}, feedback: [], ratings: {} }
+    return {
+      users: [],
+      workspaces: {},
+      feedback: [],
+      ratings: {},
+      customSchemes: [],
+      knownCatalogIds: baselineCatalogIds,
+      _needsCatalogInit: true,
+    }
   }
 }
 
@@ -128,7 +162,9 @@ function buildAllRatingsSummary(db, currentUserId) {
 
 function saveDb(db) {
   ensureDataDir()
-  fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), 'utf8')
+  const { dbPath } = getStoragePaths()
+  const { _needsCatalogInit, ...serializable } = db
+  fs.writeFileSync(dbPath, JSON.stringify(serializable, null, 2), 'utf8')
 }
 
 function signSessionToken(userId, secret) {
@@ -215,9 +251,123 @@ function ensureUserWorkspace(db, userId, defaults = {}) {
       savedIds: [],
       trackedApps: [],
       recentlyViewedIds: [],
+      notifications: [],
+      alertPreferences: {
+        notifyOnNewScholarship: true,
+      },
     }
   }
-  return db.workspaces[userId]
+  const ws = db.workspaces[userId]
+  if (!Array.isArray(ws.notifications)) ws.notifications = []
+  if (!ws.alertPreferences || typeof ws.alertPreferences !== 'object') {
+    ws.alertPreferences = { notifyOnNewScholarship: true }
+  }
+  if (typeof ws.alertPreferences.notifyOnNewScholarship !== 'boolean') {
+    ws.alertPreferences.notifyOnNewScholarship = true
+  }
+  return ws
+}
+
+function getAllSchemes(db) {
+  const custom = Array.isArray(db.customSchemes) ? db.customSchemes : []
+  return [...custom, ...VERIFIED_SCHEMES]
+}
+
+function doesSchemeMatchProfile(scheme, profile) {
+  const userState = String(profile?.state || '').trim()
+  const userEdu = String(profile?.educationLevel || '').trim()
+  if (!userState || !userEdu) return false
+
+  const schemeStates = Array.isArray(scheme.states) ? scheme.states : []
+  const matchesState =
+    schemeStates.includes('All India / Central Schemes') ||
+    userState === 'All India / Central Schemes' ||
+    schemeStates.includes(userState)
+
+  const schemeEdus = Array.isArray(scheme.educationLevels) ? scheme.educationLevels : []
+  const matchesEdu = schemeEdus.includes(userEdu)
+
+  return matchesState && matchesEdu
+}
+
+function buildMatchReason(scheme, profile) {
+  const eduLabel = EDU_LABEL_BY_VALUE[profile.educationLevel] || profile.educationLevel
+  const isAllIndia =
+    Array.isArray(scheme.states) && scheme.states.includes('All India / Central Schemes')
+  const stateLabel = isAllIndia ? `${profile.state} (All India)` : profile.state
+  return `Matches your profile: ${stateLabel} · ${eduLabel}`
+}
+
+function notifyMatchingUsersForScheme(db, scheme) {
+  const notifiedUserIds = []
+  const nowIso = new Date().toISOString()
+
+  for (const user of db.users) {
+    const ws = ensureUserWorkspace(db, user.id)
+    if (ws.alertPreferences?.notifyOnNewScholarship === false) {
+      continue
+    }
+    if (!doesSchemeMatchProfile(scheme, ws.profile)) {
+      continue
+    }
+    const alreadyNotified = ws.notifications.some(
+      (n) => n.schemeId === scheme.id && n.type === 'new-scholarship'
+    )
+    if (alreadyNotified) {
+      continue
+    }
+
+    const matchReason = buildMatchReason(scheme, ws.profile)
+    const isScholarship =
+      String(scheme.category || '').toLowerCase().includes('scholarship') ||
+      (Array.isArray(scheme.filterTags) && scheme.filterTags.includes('Scholarship'))
+
+    ws.notifications.unshift({
+      id: crypto.randomUUID(),
+      type: 'new-scholarship',
+      schemeId: scheme.id,
+      schemeName: scheme.name,
+      title: isScholarship ? 'New Scholarship Match' : 'New Scheme Match',
+      message: `${scheme.name} was added${scheme.benefitHighlight ? ` (${scheme.benefitHighlight})` : ''}.`,
+      matchReason,
+      createdAt: nowIso,
+      read: false,
+    })
+    ws.notifications = ws.notifications.slice(0, 50)
+    notifiedUserIds.push(user.id)
+  }
+
+  return notifiedUserIds
+}
+
+function syncNewCatalogSchemes(db) {
+  let dirty = Boolean(db._needsCatalogInit)
+  if (db._needsCatalogInit) {
+    delete db._needsCatalogInit
+  }
+
+  const knownSet = new Set(db.knownCatalogIds || [])
+  for (const scheme of VERIFIED_SCHEMES) {
+    if (!knownSet.has(scheme.id)) {
+      notifyMatchingUsersForScheme(db, scheme)
+      knownSet.add(scheme.id)
+      dirty = true
+    }
+  }
+
+  if (dirty) {
+    db.knownCatalogIds = Array.from(knownSet)
+    saveDb(db)
+  }
+}
+
+function slugifySchemeId(name) {
+  const base = String(name || 'scheme')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48)
+  return `${base || 'scheme'}-${crypto.randomBytes(3).toString('hex')}`
 }
 
 function toPublicUser(user) {
@@ -331,6 +481,12 @@ function attachApiMiddleware(server) {
         )
       }
 
+      // Public catalog listing (includes static verified + newly added schemes)
+      if (reqUrl.pathname === '/api/schemes' && req.method === 'GET') {
+        syncNewCatalogSchemes(db)
+        return sendJson(res, 200, { schemes: getAllSchemes(db) })
+      }
+
       // Public Ratings Summary
       if (reqUrl.pathname === '/api/ratings' && req.method === 'GET') {
         return sendJson(res, 200, {
@@ -341,6 +497,96 @@ function attachApiMiddleware(server) {
       // Protected endpoints below
       if (!currentUser) {
         return sendJson(res, 401, { message: 'Authentication required.' })
+      }
+
+      syncNewCatalogSchemes(db)
+
+      if (reqUrl.pathname === '/api/schemes' && req.method === 'POST') {
+        const body = await readJsonBody(req)
+        const name = String(body.name || '').trim()
+        const shortDescription = String(body.shortDescription || '').trim()
+        const category = String(body.category || 'Scholarships').trim() || 'Scholarships'
+        const states = Array.isArray(body.states)
+          ? body.states.map((s) => String(s || '').trim()).filter(Boolean)
+          : []
+        const educationLevels = Array.isArray(body.educationLevels)
+          ? body.educationLevels.map((e) => String(e || '').trim()).filter(Boolean)
+          : []
+        const officialUrl = String(body.officialUrl || '').trim()
+
+        if (name.length < 4) {
+          return sendJson(res, 400, { message: 'Please enter a valid scholarship or scheme name.' })
+        }
+        if (states.length === 0) {
+          return sendJson(res, 400, { message: 'Select at least one eligible state or All India.' })
+        }
+        if (educationLevels.length === 0) {
+          return sendJson(res, 400, { message: 'Select at least one eligible education level.' })
+        }
+        if (!shortDescription) {
+          return sendJson(res, 400, { message: 'Please add a short description for applicants.' })
+        }
+        if (officialUrl && !/^https?:\/\//i.test(officialUrl)) {
+          return sendJson(res, 400, {
+            message: 'Official website URL must start with http:// or https://.',
+          })
+        }
+
+        const isScholarship = category.toLowerCase().includes('scholarship')
+        const verifiedDeadlineIso = body.verifiedDeadlineIso
+          ? String(body.verifiedDeadlineIso).trim()
+          : null
+        const now = new Date()
+        const monthYear = now.toLocaleString('en-US', { month: 'short', year: 'numeric' })
+
+        const newScheme = {
+          id: slugifySchemeId(name),
+          isSample: false,
+          isNew: true,
+          createdAt: now.toISOString(),
+          name,
+          category,
+          filterTags: isScholarship
+            ? ['Scholarship', 'Education', category]
+            : [category],
+          educationLevels,
+          states,
+          benefitHighlight: String(body.benefitHighlight || '').trim(),
+          eligibleApplicants:
+            String(body.eligibleApplicants || '').trim() ||
+            `Eligible ${educationLevels.map((e) => EDU_LABEL_BY_VALUE[e] || e).join(', ')} applicants`,
+          shortDescription,
+          eligibilitySummary:
+            String(body.eligibilitySummary || '').trim() || shortDescription,
+          keyRequirements: Array.isArray(body.keyRequirements)
+            ? body.keyRequirements.map((r) => String(r || '').trim()).filter(Boolean)
+            : [shortDescription],
+          requiredDocuments: Array.isArray(body.requiredDocuments)
+            ? body.requiredDocuments.map((d) => String(d || '').trim()).filter(Boolean)
+            : [],
+          benefitsAndLimitations: body.benefitHighlight
+            ? [String(body.benefitHighlight).trim()]
+            : [],
+          applicationSteps: [
+            'Review the eligibility details and required documents.',
+            'Apply on the official portal before the closing date.',
+          ],
+          lastDate: String(body.lastDate || '').trim() || (verifiedDeadlineIso ? `Closes ${verifiedDeadlineIso}` : 'Check official website'),
+          verifiedDeadlineIso,
+          lastVerifiedAt: monthYear,
+          officialPortalName: String(body.officialPortalName || '').trim() || 'Official Portal',
+          officialUrl: officialUrl || 'https://scholarships.gov.in/',
+        }
+
+        db.customSchemes.unshift(newScheme)
+        const notifiedUserIds = notifyMatchingUsersForScheme(db, newScheme)
+        saveDb(db)
+
+        return sendJson(res, 201, {
+          scheme: newScheme,
+          notifiedUsersCount: notifiedUserIds.length,
+          matchedCurrentUser: notifiedUserIds.includes(currentUser.id),
+        })
       }
 
       if (reqUrl.pathname.startsWith('/api/ratings/') && req.method === 'POST') {
@@ -370,7 +616,7 @@ function attachApiMiddleware(server) {
         const catParam = reqUrl.searchParams.get('category') || ''
         const allowedTags = CATEGORY_MATCH_TAGS[catParam] || []
 
-        const matched = VERIFIED_SCHEMES.filter((scheme) => {
+        const matched = getAllSchemes(db).filter((scheme) => {
           const matchesState =
             !stateParam ||
             stateParam === 'All India / Central Schemes' ||
@@ -398,13 +644,55 @@ function attachApiMiddleware(server) {
 
       if (reqUrl.pathname === '/api/dashboard' && req.method === 'GET') {
         return sendJson(res, 200, {
+          schemes: getAllSchemes(db),
           profile: workspace.profile,
           savedIds: workspace.savedIds,
           trackedApps: workspace.trackedApps,
           recentlyViewedIds: workspace.recentlyViewedIds,
           ratings: buildAllRatingsSummary(db, currentUser.id),
-          notifications: [],
+          notifications: workspace.notifications,
+          alertPreferences: workspace.alertPreferences,
         })
+      }
+
+      if (reqUrl.pathname === '/api/notifications' && req.method === 'GET') {
+        return sendJson(res, 200, {
+          notifications: workspace.notifications,
+          alertPreferences: workspace.alertPreferences,
+        })
+      }
+
+      if (reqUrl.pathname === '/api/notifications/read-all' && req.method === 'POST') {
+        workspace.notifications = workspace.notifications.map((n) => ({ ...n, read: true }))
+        saveDb(db)
+        return sendJson(res, 200, { notifications: workspace.notifications })
+      }
+
+      if (reqUrl.pathname.startsWith('/api/notifications/') && reqUrl.pathname.endsWith('/read') && req.method === 'PATCH') {
+        const noteId = decodeURIComponent(
+          reqUrl.pathname.slice('/api/notifications/'.length, -'/read'.length)
+        )
+        workspace.notifications = workspace.notifications.map((n) =>
+          n.id === noteId ? { ...n, read: true } : n
+        )
+        saveDb(db)
+        return sendJson(res, 200, { notifications: workspace.notifications })
+      }
+
+      if (reqUrl.pathname.startsWith('/api/notifications/') && req.method === 'DELETE') {
+        const noteId = decodeURIComponent(reqUrl.pathname.replace('/api/notifications/', ''))
+        workspace.notifications = workspace.notifications.filter((n) => n.id !== noteId)
+        saveDb(db)
+        return sendJson(res, 200, { notifications: workspace.notifications })
+      }
+
+      if (reqUrl.pathname === '/api/alert-preferences' && req.method === 'PUT') {
+        const body = await readJsonBody(req)
+        workspace.alertPreferences = {
+          notifyOnNewScholarship: Boolean(body.notifyOnNewScholarship),
+        }
+        saveDb(db)
+        return sendJson(res, 200, { alertPreferences: workspace.alertPreferences })
       }
 
       if (reqUrl.pathname === '/api/profile' && req.method === 'PUT') {

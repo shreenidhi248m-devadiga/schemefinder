@@ -104,6 +104,29 @@ export async function fetchFeaturedSchemes(signal) {
 }
 
 /**
+ * Fetches the full scheme & scholarship catalog (static verified + newly added).
+ */
+export async function fetchAllSchemes(signal) {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/schemes`, {
+      method: 'GET',
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+      signal,
+    })
+    const contentType = response.headers.get('content-type') || ''
+    if (!response.ok || !contentType.includes('application/json')) {
+      return VERIFIED_SCHEMES
+    }
+    const payload = await response.json()
+    return Array.isArray(payload?.schemes) ? payload.schemes : VERIFIED_SCHEMES
+  } catch (err) {
+    if (err.name === 'AbortError') throw err
+    return VERIFIED_SCHEMES
+  }
+}
+
+/**
  * Queries the backend eligibility-matching endpoint and falls back to
  * verified static records if no external matching endpoint is mounted.
  */
