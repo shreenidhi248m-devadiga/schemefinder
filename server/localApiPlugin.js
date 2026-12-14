@@ -86,6 +86,7 @@ function loadDb() {
         },
       },
       feedback: [],
+      ratings: {},
     }
     fs.writeFileSync(DB_PATH, JSON.stringify(initial, null, 2), 'utf8')
     return initial
@@ -97,10 +98,32 @@ function loadDb() {
       users: Array.isArray(parsed.users) ? parsed.users : [],
       workspaces: parsed.workspaces && typeof parsed.workspaces === 'object' ? parsed.workspaces : {},
       feedback: Array.isArray(parsed.feedback) ? parsed.feedback : [],
+      ratings: parsed.ratings && typeof parsed.ratings === 'object' ? parsed.ratings : {},
     }
   } catch {
-    return { users: [], workspaces: {}, feedback: [] }
+    return { users: [], workspaces: {}, feedback: [], ratings: {} }
   }
+}
+
+function buildSchemeRatingSummary(schemeRatingsMap, currentUserId) {
+  const values = Object.values(schemeRatingsMap || {}).filter(
+    (val) => typeof val === 'number' && val >= 1 && val <= 5
+  )
+  const count = values.length
+  const average = count > 0 ? Number((values.reduce((sum, v) => sum + v, 0) / count).toFixed(1)) : 0
+  const userRating =
+    currentUserId && typeof schemeRatingsMap?.[currentUserId] === 'number'
+      ? schemeRatingsMap[currentUserId]
+      : null
+  return { average, count, userRating }
+}
+
+function buildAllRatingsSummary(db, currentUserId) {
+  const summary = {}
+  for (const [schemeId, map] of Object.entries(db.ratings || {})) {
+    summary[schemeId] = buildSchemeRatingSummary(map, currentUserId)
+  }
+  return summary
 }
 
 function saveDb(db) {
@@ -308,9 +331,37 @@ function attachApiMiddleware(server) {
         )
       }
 
+      // Public Ratings Summary
+      if (reqUrl.pathname === '/api/ratings' && req.method === 'GET') {
+        return sendJson(res, 200, {
+          ratings: buildAllRatingsSummary(db, currentUser?.id || null),
+        })
+      }
+
       // Protected endpoints below
       if (!currentUser) {
         return sendJson(res, 401, { message: 'Authentication required.' })
+      }
+
+      if (reqUrl.pathname.startsWith('/api/ratings/') && req.method === 'POST') {
+        const schemeId = decodeURIComponent(reqUrl.pathname.replace('/api/ratings/', ''))
+        if (!schemeId) {
+          return sendJson(res, 400, { message: 'schemeId is required.' })
+        }
+        const body = await readJsonBody(req)
+        const rating = Number(body.rating)
+        if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+          return sendJson(res, 400, { message: 'Rating must be an integer between 1 and 5.' })
+        }
+        if (!db.ratings[schemeId] || typeof db.ratings[schemeId] !== 'object') {
+          db.ratings[schemeId] = {}
+        }
+        db.ratings[schemeId][currentUser.id] = rating
+        saveDb(db)
+        return sendJson(res, 200, {
+          schemeId,
+          ...buildSchemeRatingSummary(db.ratings[schemeId], currentUser.id),
+        })
       }
 
       if (reqUrl.pathname === '/api/schemes/match' && req.method === 'GET') {
@@ -351,6 +402,7 @@ function attachApiMiddleware(server) {
           savedIds: workspace.savedIds,
           trackedApps: workspace.trackedApps,
           recentlyViewedIds: workspace.recentlyViewedIds,
+          ratings: buildAllRatingsSummary(db, currentUser.id),
           notifications: [],
         })
       }

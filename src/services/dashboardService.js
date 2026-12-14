@@ -60,6 +60,7 @@ export async function loadDashboardWorkspace(signal) {
     savedIds: Array.isArray(payload.savedIds) ? payload.savedIds : [],
     trackedApps: Array.isArray(payload.trackedApps) ? payload.trackedApps : [],
     recentlyViewedIds: Array.isArray(payload.recentlyViewedIds) ? payload.recentlyViewedIds : [],
+    ratings: payload.ratings && typeof payload.ratings === 'object' ? payload.ratings : {},
     notifications: Array.isArray(payload.notifications) ? payload.notifications : [],
   }
 }

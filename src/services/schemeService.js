@@ -147,3 +147,51 @@ export async function searchEligibleSchemes({ state, educationLevel, category },
     message: payload?.message || '',
   }
 }
+
+export async function fetchSchemeRatings(signal) {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/ratings`, {
+      method: 'GET',
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+      signal,
+    })
+    const contentType = response.headers.get('content-type') || ''
+    if (!response.ok || !contentType.includes('application/json')) {
+      return {}
+    }
+    const payload = await response.json()
+    return payload?.ratings && typeof payload.ratings === 'object' ? payload.ratings : {}
+  } catch {
+    return {}
+  }
+}
+
+export async function submitSchemeRating(schemeId, rating) {
+  const response = await fetch(`${API_BASE_URL}/api/ratings/${encodeURIComponent(schemeId)}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({ rating }),
+  })
+
+  if (response.status === 401) {
+    const err = new Error('Please login to rate this scheme.')
+    err.status = 401
+    throw err
+  }
+
+  const contentType = response.headers.get('content-type') || ''
+  if (!contentType.includes('application/json')) {
+    throw new Error('Ratings service is unavailable in this environment.')
+  }
+
+  const payload = await response.json()
+  if (!response.ok) {
+    throw new Error(payload?.message || `Could not save rating (HTTP ${response.status}).`)
+  }
+  return payload
+}
