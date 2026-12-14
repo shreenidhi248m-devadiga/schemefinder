@@ -10,15 +10,12 @@ import {
   Scale,
   X,
 } from 'lucide-react'
-import { SchemeRating } from './SchemeRating'
 
 export function SchemeDetailModal({
   scheme,
   onClose,
   isSaved = false,
   onToggleSave,
-  ratingInfo,
-  onRateScheme,
 }) {
   useEffect(() => {
     if (!scheme) return
@@ -211,18 +208,6 @@ export function SchemeDetailModal({
             </p>
           </div>
         </div>
-
-        {/* Rating */}
-        {onRateScheme && (
-          <div className="mt-5">
-            <SchemeRating
-              schemeId={scheme.id}
-              schemeName={scheme.name}
-              ratingInfo={ratingInfo}
-              onRate={onRateScheme}
-            />
-          </div>
-        )}
 
         {/* Actions */}
         <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">

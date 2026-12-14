@@ -4,10 +4,8 @@ import { fetchFeaturedSchemes } from '../services/schemeService'
 import { SchemeCard } from './SchemeCard'
 
 export function FeaturedOpportunities({
-  ratings = {},
   onSelectScheme,
   onOfficialLinkClick,
-  onRateScheme,
 }) {
   const [schemes, setSchemes] = useState([])
   const [activeCategory, setActiveCategory] = useState('All')
@@ -119,10 +117,8 @@ export function FeaturedOpportunities({
                 <SchemeCard
                   key={scheme.id}
                   scheme={scheme}
-                  ratingInfo={ratings[scheme.id]}
                   onViewDetails={onSelectScheme}
                   onOfficialLinkClick={onOfficialLinkClick}
-                  onRateScheme={onRateScheme}
                 />
               ))}
             </div>

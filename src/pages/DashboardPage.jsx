@@ -20,7 +20,6 @@ import {
   saveTrackedApplication,
   toggleSchemeBookmark,
 } from '../services/dashboardService'
-import { submitSchemeRating } from '../services/schemeService'
 import { DashboardLayout } from '../components/dashboard/DashboardLayout'
 import { WelcomeBanner } from '../components/dashboard/WelcomeBanner'
 import { StatCard } from '../components/dashboard/StatCard'
@@ -103,7 +102,6 @@ export function DashboardPage() {
   const [savedIds, setSavedIds] = useState([])
   const [trackedApps, setTrackedApps] = useState([])
   const [recentlyViewedIds, setRecentlyViewedIds] = useState([])
-  const [ratings, setRatings] = useState({})
   const [notifications, setNotifications] = useState([])
 
   const [searchQuery, setSearchQuery] = useState('')
@@ -134,7 +132,6 @@ export function DashboardPage() {
       setSavedIds(data.savedIds)
       setTrackedApps(data.trackedApps)
       setRecentlyViewedIds(data.recentlyViewedIds)
-      setRatings(data.ratings || {})
       setNotifications(data.notifications)
       if (pending) {
         clearPendingSearch()
@@ -214,22 +211,6 @@ export function DashboardPage() {
     setShowAllCatalog(false)
     setCategoryFilter('All')
     setSearchQuery('')
-  }
-
-  const handleRateScheme = async (schemeId, value) => {
-    try {
-      const updated = await submitSchemeRating(schemeId, value)
-      setRatings((prev) => ({
-        ...prev,
-        [schemeId]: {
-          average: updated.average,
-          count: updated.count,
-          userRating: updated.userRating,
-        },
-      }))
-    } catch (err) {
-      setActionMessage(err.message || 'Could not save rating.')
-    }
   }
 
   const handleUpsertTracked = async (entry) => {
@@ -369,11 +350,9 @@ export function DashboardPage() {
             scheme={scheme}
             isSaved={savedIds.includes(scheme.id)}
             isTracked={trackedApps.some((a) => a.schemeId === scheme.id)}
-            ratingInfo={ratings[scheme.id]}
             onViewDetails={handleOpenDetails}
             onToggleSave={handleToggleSave}
             onTrackScheme={handleQuickTrack}
-            onRateScheme={handleRateScheme}
           />
         ))}
       </div>
@@ -739,8 +718,6 @@ export function DashboardPage() {
         onClose={() => setSelectedScheme(null)}
         isSaved={selectedScheme ? savedIds.includes(selectedScheme.id) : false}
         onToggleSave={handleToggleSave}
-        ratingInfo={selectedScheme ? ratings[selectedScheme.id] : undefined}
-        onRateScheme={handleRateScheme}
       />
     </DashboardLayout>
   )
