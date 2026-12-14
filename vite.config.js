@@ -5,4 +5,12 @@ import { localApiPlugin } from './server/localApiPlugin.js'
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), localApiPlugin()],
+  server: {
+    host: true,
+    port: 5173,
+  },
+  preview: {
+    host: true,
+    port: 4173,
+  },
 })
