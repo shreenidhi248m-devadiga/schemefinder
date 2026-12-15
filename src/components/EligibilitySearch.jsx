@@ -452,7 +452,7 @@ export function EligibilitySearch({
                       ? `Showing all ${searchStatus.results.length} schemes & scholarships`
                       : `Found ${searchStatus.results.length} verified scheme(s)`}
                   </p>
-                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {searchStatus.results.map((scheme) => (
                       <SchemeCard
                         key={scheme.id}
@@ -463,45 +463,9 @@ export function EligibilitySearch({
                     ))}
                   </div>
                 </div>
-              </div>
-            )}
-
-            {searchStatus?.type === 'results' && (
-              <div className="mt-6 border-t border-slate-100 pt-6 dark:border-slate-800">
-                {searchStatus.results.length === 0 ? (
-                  <div
-                    role="status"
-                    className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700 dark:border-slate-700 dark:bg-navy-950/70 dark:text-slate-300"
-                  >
-                    <p className="font-semibold text-navy-900 dark:text-white">
-                      No matching schemes found
-                    </p>
-                    <p className="mt-1">
-                      Try another state or scheme type.
-                    </p>
-                  </div>
-                ) : (
-                  <div>
-                    <p className="mb-4 text-sm font-semibold text-navy-900 dark:text-white">
-                      {showingAllSchemes
-                        ? `Showing all ${searchStatus.results.length} schemes & scholarships`
-                        : `Found ${searchStatus.results.length} verified scheme(s)`}
-                    </p>
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                      {searchStatus.results.map((scheme) => (
-                        <SchemeCard
-                          key={scheme.id}
-                          scheme={scheme}
-                          onViewDetails={onSelectScheme}
-                          onOfficialLinkClick={onOfficialLinkClick}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -515,6 +479,6 @@ export function EligibilitySearch({
           navigate('/dashboard/find-schemes')
         }}
       />
-    </section>
+    </section >
   )
 }
