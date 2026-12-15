@@ -2,13 +2,16 @@ import { useEffect, useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   AlertCircle,
+  ArrowRight,
   BookOpen,
   ChevronDown,
+  GraduationCap,
   Layers,
   Loader2,
   MapPin,
   Search,
   SlidersHorizontal,
+  X,
 } from 'lucide-react'
 import { EDUCATION_LEVELS, SCHEME_CATEGORIES, STATES_AND_UTS } from '../data/options'
 import { VERIFIED_SCHEMES } from '../data/schemes'
@@ -200,12 +203,18 @@ export function EligibilitySearch({
                 type="button"
                 onClick={handleShowAllCatalog}
                 aria-pressed={showingAllSchemes}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold shadow-sm transition-all ${showingAllSchemes
-                  ? 'bg-teal-400 text-navy-950 hover:bg-teal-300'
-                  : 'border border-white/25 bg-white/15 text-white hover:bg-white/25'
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold shadow-md shadow-black/15 transition-all hover:-translate-y-0.5 active:translate-y-0 ${showingAllSchemes
+                  ? 'bg-white text-navy-900 hover:bg-slate-100'
+                  : 'bg-teal-400 text-navy-950 hover:bg-teal-300'
                   }`}
               >
-                <span>{showingAllSchemes ? 'Hide All Schemes' : 'All Scholarships & Schemes'}</span>
+                <GraduationCap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{showingAllSchemes ? 'Hide All Schemes' : 'View All Scholarships & Schemes'}</span>
+                {showingAllSchemes ? (
+                  <X className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                )}
               </button>
             </div>
           </div>

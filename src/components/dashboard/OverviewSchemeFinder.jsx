@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BookOpen, ChevronDown, Layers, MapPin, Search, SlidersHorizontal } from 'lucide-react'
+import { ArrowRight, BookOpen, ChevronDown, GraduationCap, Layers, MapPin, Search, SlidersHorizontal } from 'lucide-react'
 import { EDUCATION_LEVELS, SCHEME_CATEGORIES, STATES_AND_UTS } from '../../data/options'
 
 const POPULAR_CATEGORIES = ['scholarships', 'skills', 'welfare', 'agriculture']
@@ -73,9 +73,11 @@ export function OverviewSchemeFinder({
             <button
               type="button"
               onClick={onShowAllSchemes}
-              className="inline-flex items-center rounded-xl border border-white/25 bg-white/15 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/25"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-teal-400 px-4 py-2 text-xs font-bold text-navy-950 shadow-md shadow-black/15 transition-all hover:-translate-y-0.5 hover:bg-teal-300 active:translate-y-0"
             >
-              All Scholarships &amp; Schemes
+              <GraduationCap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>View All Scholarships &amp; Schemes</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             </button>
           )}
         </div>

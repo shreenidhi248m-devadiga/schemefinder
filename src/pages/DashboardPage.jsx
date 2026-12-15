@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   AlertCircle,
+  ArrowRight,
   BellRing,
   Bookmark,
   CalendarClock,
@@ -819,16 +820,24 @@ export function DashboardPage() {
                       })
                     }}
                     aria-pressed={showAllCatalog}
-                    className={`inline-flex w-fit items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+                    className={`inline-flex w-fit cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold shadow-sm transition-all hover:-translate-y-0.5 active:translate-y-0 ${
                       showAllCatalog
-                        ? 'bg-navy-900 text-white shadow-xs dark:bg-teal-500 dark:text-navy-950'
-                        : 'border border-teal-300 bg-teal-50 text-teal-800 hover:bg-teal-100 dark:border-teal-500/40 dark:bg-teal-500/15 dark:text-teal-300'
+                        ? 'bg-navy-900 text-white hover:bg-navy-800 dark:bg-white dark:text-navy-950 dark:hover:bg-slate-100'
+                        : 'bg-teal-600 text-white shadow-teal-900/15 hover:bg-teal-700 dark:bg-teal-500 dark:text-navy-950 dark:hover:bg-teal-400'
                     }`}
                   >
-                    <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>
-                      {showAllCatalog ? 'Showing All Schemes & Scholarships' : 'All Scholarships & Schemes'}
-                    </span>
+                    {showAllCatalog ? (
+                      <>
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>Showing All · Back to My Matches</span>
+                      </>
+                    ) : (
+                      <>
+                        <GraduationCap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>View All Scholarships &amp; Schemes</span>
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      </>
+                    )}
                   </button>
                 </div>
               </div>
