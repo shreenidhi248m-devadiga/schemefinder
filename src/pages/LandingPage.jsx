@@ -31,10 +31,6 @@ export function LandingPage() {
   }, [location.hash])
 
   const handleSelectScheme = (scheme) => {
-    if (!isAuthenticated) {
-      setAuthModalOpen(true)
-      return
-    }
     setSelectedScheme(scheme)
   }
 
