@@ -82,13 +82,13 @@ export function Navbar() {
         </Link>
 
         {/* Desktop Links */}
-        <ul className="hidden items-center gap-8 md:flex">
+        <ul className="hidden items-center gap-2 md:flex">
           {NAV_LINKS.map((item) => (
             <li key={item.label}>
               <a
                 href={item.target === 'top' ? '/' : `/#${item.target}`}
                 onClick={(e) => handleSectionNav(e, item.target)}
-                className="text-sm font-medium text-slate-600 transition-colors hover:text-navy-900 dark:text-slate-300 dark:hover:text-white"
+                className="inline-flex items-center rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-600 transition-all duration-150 hover:bg-teal-50 hover:text-teal-700 hover:ring-1 hover:ring-teal-200/80 dark:text-slate-300 dark:hover:bg-teal-500/15 dark:hover:text-teal-300 dark:hover:ring-teal-500/30"
               >
                 {item.label}
               </a>
@@ -104,7 +104,7 @@ export function Navbar() {
             aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
             aria-pressed={isDark}
             title={isDark ? 'Light mode' : 'Dark mode'}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100 hover:text-navy-900 dark:border-slate-700 dark:bg-navy-900 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-navy-800 dark:hover:text-white"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition-all duration-150 hover:border-teal-400 hover:bg-teal-50 hover:text-teal-800 hover:shadow-xs dark:border-slate-700 dark:bg-navy-900 dark:text-slate-200 dark:hover:border-teal-400 dark:hover:bg-teal-500/15 dark:hover:text-teal-300"
           >
             {isDark ? (
               <>
@@ -122,25 +122,25 @@ export function Navbar() {
           {isAuthenticated ? (
             <Link
               to="/dashboard"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-navy-900 px-4 py-2 text-sm font-semibold text-white shadow-xs transition-all hover:bg-navy-800 dark:bg-teal-500 dark:text-navy-950 dark:hover:bg-teal-400"
+              className="group inline-flex items-center gap-1.5 rounded-xl bg-navy-900 px-4 py-2 text-sm font-semibold text-white shadow-xs transition-all duration-150 hover:-translate-y-0.5 hover:bg-teal-600 hover:shadow-md hover:shadow-teal-600/20 dark:bg-teal-500 dark:text-navy-950 dark:hover:bg-teal-400"
             >
-              <LayoutDashboard className="h-4 w-4 text-teal-400 dark:text-navy-950" aria-hidden="true" />
+              <LayoutDashboard className="h-4 w-4 text-teal-400 transition-colors group-hover:text-white dark:text-navy-950 dark:group-hover:text-navy-950" aria-hidden="true" />
               <span>Dashboard</span>
             </Link>
           ) : (
             <>
               <Link
                 to="/login"
-                className="rounded-lg px-4 py-2 text-sm font-semibold text-navy-900 transition-colors hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-navy-800"
+                className="rounded-xl px-4 py-2 text-sm font-semibold text-navy-900 transition-all duration-150 hover:bg-teal-50 hover:text-teal-700 hover:ring-1 hover:ring-teal-200/80 dark:text-slate-100 dark:hover:bg-teal-500/15 dark:hover:text-teal-300 dark:hover:ring-teal-500/30"
               >
                 Login
               </Link>
               <Link
                 to="/signup"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-navy-900 px-4 py-2 text-sm font-semibold text-white shadow-xs transition-all hover:bg-navy-800 dark:bg-teal-500 dark:text-navy-950 dark:hover:bg-teal-400"
+                className="group inline-flex items-center gap-1.5 rounded-xl bg-navy-900 px-4 py-2 text-sm font-semibold text-white shadow-xs transition-all duration-150 hover:-translate-y-0.5 hover:bg-teal-600 hover:shadow-md hover:shadow-teal-600/20 dark:bg-teal-500 dark:text-navy-950 dark:hover:bg-teal-400"
               >
                 Get Started
-                <ArrowRight className="h-4 w-4 text-teal-400 dark:text-navy-950" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 text-teal-400 transition-transform group-hover:translate-x-0.5 group-hover:text-white dark:text-navy-950 dark:group-hover:text-navy-950" aria-hidden="true" />
               </Link>
             </>
           )}
@@ -187,7 +187,7 @@ export function Navbar() {
                 <a
                   href={item.target === 'top' ? '/' : `/#${item.target}`}
                   onClick={(e) => handleSectionNav(e, item.target)}
-                  className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-navy-900 dark:text-slate-200 dark:hover:bg-navy-900 dark:hover:text-white"
+                  className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700 dark:text-slate-200 dark:hover:bg-teal-500/15 dark:hover:text-teal-300"
                 >
                   {item.label}
                 </a>

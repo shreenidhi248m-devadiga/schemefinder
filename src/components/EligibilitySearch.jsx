@@ -1,7 +1,8 @@
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   AlertCircle,
+  ArrowDownUp,
   ArrowRight,
   BookOpen,
   ChevronDown,
@@ -16,6 +17,7 @@ import {
 import { EDUCATION_LEVELS, SCHEME_CATEGORIES, STATES_AND_UTS } from '../data/options'
 import { VERIFIED_SCHEMES } from '../data/schemes'
 import { fetchAllSchemes, searchEligibleSchemes } from '../services/schemeService'
+import { SORT_OPTIONS, sortMatchedSchemes } from '../utils/schemeMatcher'
 import { useAuth } from '../context/AuthContext'
 import { SchemeCard } from './SchemeCard'
 import { AuthModal } from './AuthModal'
@@ -37,6 +39,8 @@ export function EligibilitySearch({
   const [searchStatus, setSearchStatus] = useState(null)
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [showingAllSchemes, setShowingAllSchemes] = useState(false)
+  const [sortBy, setSortBy] = useState('relevance')
+  const [lastCriteria, setLastCriteria] = useState(null)
   const abortRef = useRef(null)
 
   useEffect(() => {
@@ -51,10 +55,11 @@ export function EligibilitySearch({
 
   const handleChange = (field, value) => {
     setFormState((prev) => ({ ...prev, [field]: value }))
-    if (errors[field]) {
+    if (errors[field] || errors.form) {
       setErrors((prev) => {
         const next = { ...prev }
         delete next[field]
+        delete next.form
         return next
       })
     }
@@ -62,14 +67,8 @@ export function EligibilitySearch({
 
   const validate = () => {
     const nextErrors = {}
-    if (!formState.state) {
-      nextErrors.state = 'Choose your state or UT.'
-    }
-    if (!formState.educationLevel) {
-      nextErrors.educationLevel = 'Choose your education level.'
-    }
-    if (!formState.category) {
-      nextErrors.category = 'Choose a scheme type.'
+    if (!formState.state && !formState.educationLevel && !formState.category) {
+      nextErrors.form = 'Select at least one filter (State, Education Level, or Scheme type) to search.'
     }
     setErrors(nextErrors)
     return Object.keys(nextErrors).length === 0
@@ -84,9 +83,10 @@ export function EligibilitySearch({
 
     setLoading(true)
     setSearchStatus(null)
+    setLastCriteria(criteria)
 
     try {
-      const response = await searchEligibleSchemes(criteria, controller.signal)
+      const response = await searchEligibleSchemes({ ...criteria, sortBy }, controller.signal)
       clearPendingSearch()
       if (!response.connected) {
         setSearchStatus({
@@ -125,9 +125,11 @@ export function EligibilitySearch({
     if (showingAllSchemes) {
       setShowingAllSchemes(false)
       setSearchStatus(null)
+      setLastCriteria(null)
       return
     }
     setShowingAllSchemes(true)
+    setLastCriteria(null)
     setLoading(true)
     try {
       const catalog = await fetchAllSchemes()
@@ -146,6 +148,15 @@ export function EligibilitySearch({
       setLoading(false)
     }
   }
+
+  const sortedResults = useMemo(() => {
+    if (!searchStatus?.results) return []
+    return sortMatchedSchemes(searchStatus.results, {
+      state: lastCriteria?.state || '',
+      category: lastCriteria?.category || '',
+      sortBy,
+    })
+  }, [searchStatus, lastCriteria, sortBy])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -197,7 +208,7 @@ export function EligibilitySearch({
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="inline-flex w-fit items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-teal-100">
-              Fill all 3 fields
+              Filter by state, level, or type
             </span>
             <button
               type="button"
@@ -230,9 +241,6 @@ export function EligibilitySearch({
                 >
                   <MapPin className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
                   <span>State</span>
-                  <span className="text-rose-600 dark:text-rose-400" aria-hidden="true">
-                    *
-                  </span>
                 </label>
                 <div className="relative mt-2">
                   <select
@@ -240,15 +248,9 @@ export function EligibilitySearch({
                     name="state"
                     value={formState.state}
                     onChange={(e) => handleChange('state', e.target.value)}
-                    aria-required="true"
-                    aria-invalid={Boolean(errors.state)}
-                    aria-describedby={errors.state ? 'state-error' : undefined}
-                    className={`${selectBase} ${errors.state
-                      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200 dark:border-rose-500 dark:focus:ring-rose-500/20'
-                      : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20 dark:border-slate-700 dark:focus:border-teal-400'
-                      }`}
+                    className={`${selectBase} border-slate-300 focus:border-teal-600 focus:ring-teal-500/20 dark:border-slate-700 dark:focus:border-teal-400`}
                   >
-                    <option value="">Choose your state</option>
+                    <option value="">All / Choose state</option>
                     {STATES_AND_UTS.map((stateName) => (
                       <option key={stateName} value={stateName}>
                         {stateName}
@@ -279,9 +281,6 @@ export function EligibilitySearch({
                 >
                   <BookOpen className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
                   <span>Education Level</span>
-                  <span className="text-rose-600 dark:text-rose-400" aria-hidden="true">
-                    *
-                  </span>
                 </label>
                 <div className="relative mt-2">
                   <select
@@ -289,15 +288,9 @@ export function EligibilitySearch({
                     name="educationLevel"
                     value={formState.educationLevel}
                     onChange={(e) => handleChange('educationLevel', e.target.value)}
-                    aria-required="true"
-                    aria-invalid={Boolean(errors.educationLevel)}
-                    aria-describedby={errors.educationLevel ? 'education-error' : undefined}
-                    className={`${selectBase} ${errors.educationLevel
-                      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200 dark:border-rose-500 dark:focus:ring-rose-500/20'
-                      : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20 dark:border-slate-700 dark:focus:border-teal-400'
-                      }`}
+                    className={`${selectBase} border-slate-300 focus:border-teal-600 focus:ring-teal-500/20 dark:border-slate-700 dark:focus:border-teal-400`}
                   >
-                    <option value="">Choose your level</option>
+                    <option value="">All / Choose level</option>
                     {EDUCATION_LEVELS.map((level) => (
                       <option key={level.value} value={level.value}>
                         {level.label}
@@ -328,9 +321,6 @@ export function EligibilitySearch({
                 >
                   <Layers className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
                   <span>Scheme type</span>
-                  <span className="text-rose-600 dark:text-rose-400" aria-hidden="true">
-                    *
-                  </span>
                 </label>
                 <div className="relative mt-2">
                   <select
@@ -338,15 +328,9 @@ export function EligibilitySearch({
                     name="category"
                     value={formState.category}
                     onChange={(e) => handleChange('category', e.target.value)}
-                    aria-required="true"
-                    aria-invalid={Boolean(errors.category)}
-                    aria-describedby={errors.category ? 'category-error' : undefined}
-                    className={`${selectBase} ${errors.category
-                      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200 dark:border-rose-500 dark:focus:ring-rose-500/20'
-                      : 'border-slate-300 focus:border-teal-600 focus:ring-teal-500/20 dark:border-slate-700 dark:focus:border-teal-400'
-                      }`}
+                    className={`${selectBase} border-slate-300 focus:border-teal-600 focus:ring-teal-500/20 dark:border-slate-700 dark:focus:border-teal-400`}
                   >
-                    <option value="">Choose a type</option>
+                    <option value="">All / Choose type</option>
                     {SCHEME_CATEGORIES.map((cat) => (
                       <option key={cat.value} value={cat.value}>
                         {cat.label}
@@ -391,6 +375,15 @@ export function EligibilitySearch({
               </div>
             </div>
 
+            {errors.form && (
+              <p
+                role="alert"
+                className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-950/50 dark:text-rose-300"
+              >
+                {errors.form}
+              </p>
+            )}
+
             {/* Quick Category Presets */}
             <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-navy-900/10 pt-4 dark:border-slate-700/60">
               <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
@@ -433,7 +426,7 @@ export function EligibilitySearch({
 
           {searchStatus?.type === 'results' && (
             <div className="mt-6 border-t border-slate-100 pt-6 dark:border-slate-800">
-              {searchStatus.results.length === 0 ? (
+              {sortedResults.length === 0 ? (
                 <div
                   role="status"
                   className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700 dark:border-slate-700 dark:bg-navy-950/70 dark:text-slate-300"
@@ -442,18 +435,48 @@ export function EligibilitySearch({
                     No matching schemes found
                   </p>
                   <p className="mt-1">
-                    Try another state or scheme type.
+                    Try another state, education level, or scheme type.
                   </p>
                 </div>
               ) : (
                 <div>
-                  <p className="mb-4 text-sm font-semibold text-navy-900 dark:text-white">
-                    {showingAllSchemes
-                      ? `Showing all ${searchStatus.results.length} schemes & scholarships`
-                      : `Found ${searchStatus.results.length} verified scheme(s)`}
-                  </p>
+                  <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                    <p className="text-sm font-semibold text-navy-900 dark:text-white">
+                      {showingAllSchemes
+                        ? `Showing all ${sortedResults.length} schemes & scholarships`
+                        : `Found ${sortedResults.length} matching scheme(s)`}
+                      {lastCriteria?.state && lastCriteria.state !== 'All India / Central Schemes' && sortBy === 'relevance' && (
+                        <span className="ml-2 text-xs font-medium text-teal-700 dark:text-teal-300">
+                          · {lastCriteria.state} matches shown first
+                        </span>
+                      )}
+                    </p>
+
+                    <div className="flex items-center gap-2">
+                      <label
+                        htmlFor="homepage-sort-by"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300"
+                      >
+                        <ArrowDownUp className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                        <span>Sort by:</span>
+                      </label>
+                      <select
+                        id="homepage-sort-by"
+                        value={sortBy}
+                        onChange={(e) => setSortBy(e.target.value)}
+                        className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-navy-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-navy-950 dark:text-slate-100"
+                      >
+                        {SORT_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {searchStatus.results.map((scheme) => (
+                    {sortedResults.map((scheme) => (
                       <SchemeCard
                         key={scheme.id}
                         scheme={scheme}

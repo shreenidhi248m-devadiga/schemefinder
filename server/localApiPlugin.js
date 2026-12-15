@@ -3,15 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { EDUCATION_LEVELS } from '../src/data/options.js'
 import { VERIFIED_SCHEMES } from '../src/data/schemes.js'
-
-const CATEGORY_MATCH_TAGS = {
-  scholarships: ['Scholarship', 'Education', 'Scholarships'],
-  skills: ['Skills & Jobs', 'Skill Development', 'Employment'],
-  welfare: ['Financial Assistance', 'Women & Child Welfare', 'Women & Children', 'Financial Services'],
-  agriculture: ['Agriculture'],
-  healthcare: ['Healthcare'],
-  entrepreneurship: ['Small Business', 'Entrepreneurship'],
-}
+import { matchAndSortSchemes } from '../src/utils/schemeMatcher.js'
 
 const EDU_LABEL_BY_VALUE = Object.fromEntries(
   EDUCATION_LEVELS.map((item) => [item.value, item.label])
@@ -614,27 +606,13 @@ function attachApiMiddleware(server) {
         const stateParam = reqUrl.searchParams.get('state') || ''
         const eduParam = reqUrl.searchParams.get('educationLevel') || ''
         const catParam = reqUrl.searchParams.get('category') || ''
-        const allowedTags = CATEGORY_MATCH_TAGS[catParam] || []
+        const sortParam = reqUrl.searchParams.get('sortBy') || 'relevance'
 
-        const matched = getAllSchemes(db).filter((scheme) => {
-          const matchesState =
-            !stateParam ||
-            stateParam === 'All India / Central Schemes' ||
-            !Array.isArray(scheme.states) ||
-            scheme.states.includes('All India / Central Schemes') ||
-            scheme.states.includes(stateParam)
-          const matchesEdu =
-            !eduParam ||
-            !Array.isArray(scheme.educationLevels) ||
-            scheme.educationLevels.includes(eduParam)
-          const matchesCat =
-            allowedTags.length === 0 ||
-            allowedTags.some(
-              (tag) =>
-                scheme.category.toLowerCase().includes(tag.toLowerCase()) ||
-                scheme.filterTags?.includes(tag)
-            )
-          return matchesState && matchesEdu && matchesCat
+        const matched = matchAndSortSchemes(getAllSchemes(db), {
+          state: stateParam,
+          educationLevel: eduParam,
+          category: catParam,
+          sortBy: sortParam,
         })
 
         return sendJson(res, 200, { schemes: matched })

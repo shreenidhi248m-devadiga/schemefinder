@@ -8,7 +8,7 @@ const VERIFIED_CENTRAL_SCHEMES = [
     isSample: false,
     name: 'PM-USP Central Sector Scheme of Scholarship (CSSS)',
     category: 'Education',
-    filterTags: ['Education', 'Scholarship', 'Financial Assistance'],
+    filterTags: ['Education', 'Scholarship'],
     educationLevels: ['undergraduate', 'postgraduate'],
     states: ['All India / Central Schemes'],
     benefitHighlight: '₹12,000–₹20,000 a year',

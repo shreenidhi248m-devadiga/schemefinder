@@ -49,6 +49,7 @@ import { SchemeDetailModal } from '../components/SchemeDetailModal'
 import { OverviewSchemeFinder } from '../components/dashboard/OverviewSchemeFinder'
 import { PublishScholarshipModal } from '../components/dashboard/PublishScholarshipModal'
 import { SCHEME_CATEGORIES } from '../data/options'
+import { matchAndSortSchemes } from '../utils/schemeMatcher'
 
 const CATEGORY_FILTERS = [
   'All',
@@ -69,27 +70,6 @@ const VALID_TABS = new Set([
   'feedback',
   'settings',
 ])
-
-const SCHEME_TYPE_KEYWORDS = {
-  scholarships: ['scholarship'],
-  skills: ['skills & jobs'],
-  welfare: ['financial assistance', 'women & child welfare', 'women & children', 'financial services'],
-  agriculture: ['agriculture'],
-  healthcare: ['healthcare'],
-  entrepreneurship: ['small business'],
-}
-
-function matchesSchemeType(scheme, type) {
-  if (!type) return true
-  const keywords = SCHEME_TYPE_KEYWORDS[type]
-  if (!keywords) return false
-  const searchableFields = [scheme.category, ...(scheme.filterTags || [])]
-    .filter(Boolean)
-    .map((value) => value.toLowerCase())
-  return keywords.some((keyword) =>
-    searchableFields.some((value) => value.includes(keyword))
-  )
-}
 
 export function DashboardPage() {
   const { tab } = useParams()
@@ -421,19 +401,14 @@ export function DashboardPage() {
   const matchProfile = appliedSearchCriteria || profile
   const hasEligibilityProfile = Boolean(matchProfile.state && matchProfile.educationLevel)
 
-  // Show recommendations only when both required profile fields are available.
+  // Show recommendations when profile fields are available, sorted by state-specific first.
   const eligibleMatches = useMemo(() => {
     if (!matchProfile.state || !matchProfile.educationLevel) return []
-    return schemes.filter((scheme) => {
-      const matchesEdu =
-        Array.isArray(scheme.educationLevels) &&
-        scheme.educationLevels.includes(matchProfile.educationLevel)
-      const matchesState =
-        Array.isArray(scheme.states) &&
-        (scheme.states.includes('All India / Central Schemes') ||
-          (matchProfile.state !== 'All India / Central Schemes' &&
-            scheme.states.includes(matchProfile.state)))
-      return matchesEdu && matchesState && matchesSchemeType(scheme, matchProfile.category)
+    return matchAndSortSchemes(schemes, {
+      state: matchProfile.state,
+      educationLevel: matchProfile.educationLevel,
+      category: matchProfile.category || '',
+      sortBy: 'relevance',
     })
   }, [schemes, matchProfile])
 

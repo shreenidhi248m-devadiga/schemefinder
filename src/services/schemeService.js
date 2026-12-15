@@ -1,42 +1,10 @@
 import { VERIFIED_FEATURED_SCHEMES, VERIFIED_SCHEMES } from '../data/schemes'
+import { matchAndSortSchemes } from '../utils/schemeMatcher'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/$/, '')
 
-const CATEGORY_MATCH_KEYWORDS = {
-  scholarships: ['scholarship', 'education'],
-  skills: ['skills & jobs', 'skill development', 'employment'],
-  welfare: ['financial assistance', 'women & child welfare', 'women & children', 'financial services'],
-  agriculture: ['agriculture'],
-  healthcare: ['healthcare'],
-  entrepreneurship: ['small business', 'entrepreneurship'],
-}
-
-export function filterVerifiedSchemes({ state, educationLevel, category }) {
-  const keywords = CATEGORY_MATCH_KEYWORDS[category] || []
-
-  return VERIFIED_SCHEMES.filter((scheme) => {
-    const matchesState =
-      !state ||
-      state === 'All India / Central Schemes' ||
-      !Array.isArray(scheme.states) ||
-      scheme.states.includes('All India / Central Schemes') ||
-      scheme.states.includes(state)
-
-    const matchesEdu =
-      !educationLevel ||
-      !Array.isArray(scheme.educationLevels) ||
-      scheme.educationLevels.includes(educationLevel)
-
-    const searchable = [scheme.category, ...(scheme.filterTags || [])]
-      .filter(Boolean)
-      .map((val) => val.toLowerCase())
-
-    const matchesCategory =
-      keywords.length === 0 ||
-      keywords.some((kw) => searchable.some((val) => val.includes(kw)))
-
-    return matchesState && matchesEdu && matchesCategory
-  })
+export function filterVerifiedSchemes({ state, educationLevel, category, sortBy = 'relevance' }) {
+  return matchAndSortSchemes(VERIFIED_SCHEMES, { state, educationLevel, category, sortBy })
 }
 
 export function getApiBaseUrl() {
@@ -130,11 +98,15 @@ export async function fetchAllSchemes(signal) {
  * Queries the backend eligibility-matching endpoint and falls back to
  * verified static records if no external matching endpoint is mounted.
  */
-export async function searchEligibleSchemes({ state, educationLevel, category }, signal) {
+export async function searchEligibleSchemes(
+  { state = '', educationLevel = '', category = '', sortBy = 'relevance' },
+  signal
+) {
   const params = new URLSearchParams({
     state,
     educationLevel,
     category,
+    sortBy,
   })
 
   const response = await fetch(`${API_BASE_URL}/api/schemes/match?${params.toString()}`, {
@@ -154,7 +126,7 @@ export async function searchEligibleSchemes({ state, educationLevel, category },
   if (!contentType.includes('application/json')) {
     return {
       connected: true,
-      results: filterVerifiedSchemes({ state, educationLevel, category }),
+      results: filterVerifiedSchemes({ state, educationLevel, category, sortBy }),
       message: '',
     }
   }

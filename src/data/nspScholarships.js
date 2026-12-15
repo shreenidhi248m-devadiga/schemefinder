@@ -162,6 +162,8 @@ const NSP_SCHOLARSHIP_LIST = [
     id: 'free-coaching-sc-obc-pmcares',
     name: 'Free Coaching for SC and OBC Students and Eligible PM CARES Children',
     eligibleApplicants: 'SC and OBC students, and children covered by PM CARES rules.',
+    educationLevels: ['post-matric', 'diploma', 'undergraduate', 'postgraduate'],
+    filterTags: ['Education', 'Skills & Jobs'],
   },
   {
     id: 'top-class-disability',
@@ -214,7 +216,7 @@ export const VERIFIED_NSP_SCHOLARSHIPS = NSP_SCHOLARSHIP_LIST.map((scholarship) 
   ...scholarship,
   isSample: false,
   category: 'Scholarships',
-  filterTags: ['Education', 'Scholarship'],
+  filterTags: scholarship.filterTags || ['Education', 'Scholarship'],
   states: scholarship.states || ALL_INDIA,
   shortDescription: 'Listed on NSP. Check its official rules, award amount, and dates before applying.',
   eligibilitySummary: `${scholarship.eligibleApplicants} Check NSP for the full rules.`,
