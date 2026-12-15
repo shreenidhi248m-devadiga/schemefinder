@@ -50,7 +50,7 @@ const VERIFIED_CENTRAL_SCHEMES = [
     filterTags: ['Education', 'Scholarship'],
     educationLevels: ['undergraduate', 'postgraduate'],
     states: ['All India / Central Schemes'],
-    benefitHighlight: 'Scholarship and mentoring for science studies',
+    benefitHighlight: '₹80,000 a year',
     eligibleApplicants: 'Talented students aged 17–22 studying natural sciences',
     shortDescription: 'Supports talented students studying natural sciences at bachelor’s or master’s level.',
     eligibilitySummary:
@@ -62,8 +62,8 @@ const VERIFIED_CENTRAL_SCHEMES = [
     ],
     requiredDocuments: [],
     benefitsAndLimitations: [
-      'Provides scholarship support and mentoring for higher education in science.',
-      'Check the official portal for current award details and dates.',
+      '₹60,000 a year (₹5,000/month) scholarship plus ₹20,000/year summer research mentorship grant.',
+      'Check the official portal for current award rules and dates.',
     ],
     applicationSteps: [
       'Read the current Scholarship for Higher Education (SHE) rules on the INSPIRE portal.',
@@ -216,7 +216,7 @@ const VERIFIED_CENTRAL_SCHEMES = [
     filterTags: ['Education', 'Scholarship'],
     educationLevels: ['undergraduate'],
     states: ['All India / Central Schemes'],
-    benefitHighlight: 'For undergraduate study in any stream',
+    benefitHighlight: 'Up to ₹2,00,000 total',
     eligibleApplicants: 'Meritorious undergraduate students from underprivileged backgrounds',
     shortDescription: 'Supports students from underprivileged backgrounds pursuing an undergraduate degree.',
     eligibilitySummary:
@@ -250,7 +250,7 @@ const VERIFIED_CENTRAL_SCHEMES = [
     filterTags: ['Education', 'Scholarship'],
     educationLevels: ['postgraduate'],
     states: ['All India / Central Schemes'],
-    benefitHighlight: 'Support for selected postgraduate students',
+    benefitHighlight: 'Up to ₹6,00,000 total',
     eligibleApplicants: 'Postgraduate students in eligible technology subjects',
     shortDescription: 'Supports selected postgraduate students studying new and emerging technologies.',
     eligibilitySummary:
@@ -284,7 +284,7 @@ const VERIFIED_CENTRAL_SCHEMES = [
     filterTags: ['Education', 'Scholarship'],
     educationLevels: ['undergraduate', 'postgraduate'],
     states: ['All India / Central Schemes'],
-    benefitHighlight: 'Awards vary by course and institute',
+    benefitHighlight: '₹1,50,000–₹3,00,000 a year',
     eligibleApplicants: 'Top students at selected engineering, management, and law institutes',
     shortDescription: 'Recognizes outstanding students from selected Indian institutes.',
     eligibilitySummary:

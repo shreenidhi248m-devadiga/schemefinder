@@ -16,18 +16,21 @@ const NSP_SCHOLARSHIP_LIST = [
   {
     id: 'pmss-state-police',
     name: 'PM Scholarship Scheme for Wards of State/UT Police Personnel',
+    benefitHighlight: '₹2,500–₹3,000 a month',
     eligibleApplicants: 'Children of State or UT police staff who died in terror or Naxal attacks.',
     educationLevels: ['undergraduate', 'postgraduate'],
   },
   {
     id: 'pmss-capf-assam-rifles',
     name: 'PM Scholarship Scheme for Central Armed Police Forces and Assam Rifles',
+    benefitHighlight: '₹2,500–₹3,000 a month',
     eligibleApplicants: 'Wards of Central Armed Police Forces or Assam Rifles personnel.',
     educationLevels: ['undergraduate', 'postgraduate'],
   },
   {
     id: 'aicte-swanath-degree',
     name: 'AICTE Swanath Scholarship (Technical Degree)',
+    benefitHighlight: '₹50,000 a year',
     eligibleApplicants: 'Technical degree students who meet the Swanath scheme rules.',
     educationLevels: ['undergraduate'],
   },
@@ -41,36 +44,42 @@ const NSP_SCHOLARSHIP_LIST = [
   {
     id: 'aicte-pragati-degree',
     name: 'AICTE Pragati Scholarship (Technical Degree)',
+    benefitHighlight: '₹50,000 a year',
     eligibleApplicants: 'Girls studying for a technical degree.',
     educationLevels: ['undergraduate'],
   },
   {
     id: 'aicte-pragati-diploma',
     name: 'AICTE Pragati Scholarship (Technical Diploma)',
+    benefitHighlight: '₹50,000 a year',
     eligibleApplicants: 'Girls studying for a technical diploma.',
     educationLevels: ['diploma'],
   },
   {
     id: 'aicte-saksham-diploma',
     name: 'AICTE Saksham Scholarship (Technical Diploma)',
+    benefitHighlight: '₹50,000 a year',
     eligibleApplicants: 'Students with disabilities studying for a technical diploma.',
     educationLevels: ['diploma'],
   },
   {
     id: 'aicte-saksham-degree',
     name: 'AICTE Saksham Scholarship (Technical Degree)',
+    benefitHighlight: '₹50,000 a year',
     eligibleApplicants: 'Students with disabilities studying for a technical degree.',
     educationLevels: ['undergraduate'],
   },
   {
     id: 'aicte-swanath-diploma',
     name: 'AICTE Swanath Scholarship (Technical Diploma)',
+    benefitHighlight: '₹50,000 a year',
     eligibleApplicants: 'Technical diploma students who meet the Swanath scheme rules.',
     educationLevels: ['diploma'],
   },
   {
     id: 'ishan-uday',
     name: 'Ishan Uday Scholarship for the North Eastern Region',
+    benefitHighlight: '₹5,400–₹7,800 a month',
     eligibleApplicants: 'Students from the North Eastern Region who meet the scheme rules.',
     educationLevels: ['undergraduate'],
     states: NORTH_EASTERN_STATES,
@@ -78,6 +87,7 @@ const NSP_SCHOLARSHIP_LIST = [
   {
     id: 'national-pg-scholarship',
     name: 'National Scholarship for Post Graduate Studies',
+    benefitHighlight: '₹15,000 a month (10 months/yr)',
     eligibleApplicants: 'Postgraduate students who meet the scheme rules.',
     educationLevels: ['postgraduate'],
   },
@@ -96,6 +106,7 @@ const NSP_SCHOLARSHIP_LIST = [
   {
     id: 'pm-yasasvi-schools',
     name: 'PM YASASVI Top Class Education in Schools (OBC, EBC and DNT)',
+    benefitHighlight: 'Up to ₹75,000–₹1,25,000 a year',
     eligibleApplicants: 'OBC, EBC and DNT students in eligible schools.',
     educationLevels: ['pre-matric', 'post-matric'],
   },
@@ -173,6 +184,7 @@ const NSP_SCHOLARSHIP_LIST = [
   {
     id: 'national-means-cum-merit',
     name: 'National Means-cum-Merit Scholarship',
+    benefitHighlight: '₹12,000 a year',
     eligibleApplicants: 'School students who qualify under the NMMS rules.',
     educationLevels: ['pre-matric', 'post-matric'],
   },
@@ -192,6 +204,7 @@ const NSP_SCHOLARSHIP_LIST = [
   {
     id: 'pmss-railways',
     name: 'PM Scholarship Scheme for Wards of Railway Personnel',
+    benefitHighlight: '₹2,500–₹3,000 a month',
     eligibleApplicants: 'Wards of railway personnel who meet the scheme rules.',
     educationLevels: ['undergraduate', 'postgraduate'],
   },
