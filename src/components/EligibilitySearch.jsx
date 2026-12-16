@@ -207,9 +207,6 @@ export function EligibilitySearch({
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex w-fit items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-teal-100">
-              Filter by state, level, or type
-            </span>
             <button
               type="button"
               onClick={handleShowAllCatalog}
